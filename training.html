@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training Lab · Kipling</title>
+<style>
+body{max-width:900px;margin:5vh auto;padding:0 5%;background:#f8f5ec;color:#183d37;font:16px/1.5 system-ui}
+h1,h2{font:normal 42px Georgia;margin:16px 0}h2{font-size:28px}
+small{letter-spacing:2px;font-weight:700}a{color:inherit}header a{float:right}
+button,input,select{font:inherit;padding:10px;border:1px solid #9eb7ab;background:#fffef9;color:inherit;border-radius:6px;max-width:100%;box-sizing:border-box}
+input,select{width:100%}input[type=checkbox]{width:auto;accent-color:#165649}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+#start{background:#165649;color:white}#stop{color:#923f17}
+fieldset{padding:0;border:0;min-width:0;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+label,legend{font-weight:600}label input,label select{display:block;margin:6px 0;font-weight:400}
+label em,form p{display:block;font:14px/1.5 system-ui;color:#48655e}
+#texts label{display:inline-flex;align-items:center;gap:6px;margin-right:14px}
+section{border-top:2px solid #165649;margin-top:24px}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+progress{width:100%;accent-color:#165649;height:18px}
+#stats,#info,#error{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#error{color:#923f17}canvas{width:100%;height:180px;background:#fffef9}
+</style>
+<header><a href="/" target="_blank" rel="noopener">Playground ↗</a><small>AI LEARNING LAB</small></header>
+<h1>Training Lab</h1><a href="/evaluation" target="_blank" rel="noopener">Model Evaluation ↗</a>
+<p>Choose a starting point and give your experiment a name. Each run saves its own checkpoints. Your original model stays available.</p>
+<form id="form">
+<fieldset id="controls" disabled>
+<button type="button" id="reset">Restore original If— settings</button>
+<p><label>Starting point<select id="mode" required>
+<option value="">Choose how to start</option>
+<option value="continue">Continue a saved model</option>
+<option value="fresh">New model from scratch</option>
+</select></label></p>
+<div id="pick" hidden><div class="grid">
+<label>Saved model<select id="source"></select></label>
+<label>Checkpoint<select id="parent"></select></label>
+</div></div>
+<p><label>New run name<input id="name" maxlength="64"><em>Optional. Leave blank to use the training material’s name.</em></label></p>
+<div id="notice"></div>
+<h2>Training material</h2>
+<div id="texts"></div>
+<p>Add ASCII .txt files to the project’s data folder and refresh to include other works. Selected texts are joined in the order shown.</p>
+<div class="grid">
+<label>Steps to run<input type="number" id="steps" min="1" max="20000" required><em>Each step updates the weights once.</em></label>
+<label>Learning rate<input type="number" id="rate" min=".000001" max=".1" step="any" required><em>Controls the size of AdamW’s updates.</em></label>
+<label>Batch size<input type="number" id="batch" min="1" max="32" required><em>Number of 128-character passages per step.</em></label>
+<label>Save every N steps<input type="number" id="interval" min="1" max="20000" required><em>Also saves the start, finish and step 100 on fresh runs.</em></label>
+</div>
+<p id="plan" style="white-space:pre-line;background:#e3eee4;padding:14px;font-weight:600"></p>
+<button id="start">Start training</button>
+</fieldset>
+</form>
+<p id="error" role="alert"></p>
+<section>
+<h2 id="state">Idle</h2>
+<nav><button id="pause" disabled>Pause</button><button id="stop" disabled>Stop and save</button></nav>
+<div id="info"></div>
+<progress id="bar" value="0" max="1"></progress>
+<p id="stats"></p>
+<h2>Batch loss</h2>
+<p>Lower loss means the model gave more probability to the correct next characters in that batch. Different passages can make the line fluctuate.</p>
+<canvas width="900" height="180" id="plot" aria-label="Loss by training step"></canvas>
+<h2>Saved checkpoints</h2>
+<p id="saved">No run selected.</p>
+<p>View saved scores in <a href="/evaluation" target="_blank" rel="noopener">Model Evaluation ↗</a>. Switch to the playground tab and select the run and step. You can close this training tab while the server stays open.</p>
+</section>
+<script>
+if(location.hash==='#evaluation')location.replace('/evaluation')
+const $=id=>document.getElementById(id)
+let base,current={},busy=false,ready=false,locked=false
+const fields=['steps','rate','batch','interval']
+let catalog
+function chooseRun(file=''){
+ const run=$('source').value
+ const menu=$('parent')
+ menu.replaceChildren(new Option('Choose a saved step',''))
+ for(const f of catalog.models.slice().reverse()){
+  if(f.split('/')[0]===run)menu.add(new Option(parseInt(f.split('/')[1])+' steps',f))
+ }
+ if(catalog.models.includes(file))menu.value=file
+ plan()
+}
+function settings(){
+ const options={name:$('name').value.trim(),parent:$('mode').value==='continue'?$('parent').value:'',texts:Array.from(document.querySelectorAll('#texts input:checked'),b=>b.value)}
+ fields.forEach(k=>options[k]=Number($(k).value))
+ return options
+}
+function plan(){
+ const o=settings()
+ const cont=$('mode').value==='continue'
+ const fresh=$('mode').value==='fresh'
+ $('pick').hidden=!cont
+ $('source').required=$('parent').required=cont
+ const step=o.parent?parseInt(o.parent.split('/')[1]):0
+ const source=catalog.runs[o.parent.split('/')[0]]
+ const material=o.texts.map(n=>catalog.titles[n]||n).join(' + ')
+ $('name').placeholder=material||'Name this experiment'
+ $('notice').textContent=fresh?'Fresh weights · seed 42. No earlier learning carries over.':source?
+  'Loading '+source.name+' at step '+step+'. '+(o.parent.startsWith('20261217-133441/')?'Optimizer and sampling restart.':'Optimizer and sampling state carry over.'):'Choose how to start before training.'
+ $('plan').textContent=(!cont&&!fresh||cont&&!source)?'Select a starting point.':
+  (source?'Continue '+source.name:'Start from scratch')+' · Train on '+(material||'no text selected')+'\nStep '+step+' → '+(step+o.steps)+' · '+(o.steps*o.batch*128).toLocaleString()+' next-character examples'
+ $('start').disabled=(!fresh&&!source)||!material
+ $('start').textContent=source?'Continue from step '+step:fresh?'Train from scratch':'Start training'
+}
+function apply(o){
+ $('name').value=o.name||''
+ $('mode').value=o.parent?'continue':'fresh'
+ $('source').value=o.parent.split('/')[0]
+ fields.forEach(k=>$(k).value=o[k])
+ document.querySelectorAll('#texts input').forEach(b=>b.checked=o.texts.includes(b.value))
+ chooseRun(o.parent)
+}
+async function load(){
+ const data=await (await fetch('/settings')).json()
+ catalog=data
+ base=data.base
+ const old=$('source').value, file=$('parent').value
+ $('source').replaceChildren(new Option('Choose a saved model',''))
+ for(const [id,run] of Object.entries(data.runs).reverse())$('source').add(new Option(run.name,id))
+ if(!ready){
+  for(const file of data.texts){
+   const b=document.createElement('input'),label=document.createElement('label')
+   b.type='checkbox';b.value=file
+   label.append(b,data.titles[file])
+   $('texts').append(label)
+  }
+  const requested=new URLSearchParams(location.hash.slice(1)).get('parent')
+  if(data.models.includes(requested)){
+   const run=data.runs[requested.split('/')[0]]
+   apply({...base,parent:requested,texts:run.texts})
+  }else{
+   apply(base)
+   $('mode').value=''
+   plan()
+   if(requested)$('error').textContent='That checkpoint is unavailable. Choose another starting point.'
+  }
+  ready=true
+ }else{
+  $('source').value=old
+  chooseRun(file)
+ }
+}
+$('source').onchange=()=>chooseRun()
+function chart(points){
+ const ctx=$('plot').getContext('2d')
+ ctx.clearRect(0,0,900,180)
+ if(!points.length)return
+ const max=Math.max(.01,...points.map(p=>p[1])),first=points[0][0],last=points[points.length-1][0]
+ ctx.fillStyle='#183d37';ctx.font='15px system-ui'
+ ctx.fillText(max.toFixed(2),5,18);ctx.fillText('0',5,150)
+ ctx.fillText('Step '+first,52,174);ctx.fillText('Step '+last,790,174)
+ ctx.beginPath();ctx.strokeStyle='#165649';ctx.lineWidth=2
+ for(const [step,loss] of points)ctx.lineTo(52+830*(step-first)/Math.max(1,last-first),150-138*loss/max)
+ ctx.stroke()
+}
+function update(s){
+ const active=['Starting','Running','Paused','Evaluating'].includes(s.status)
+ if(active&&!locked)apply(s.settings)
+ if(locked&&!active){
+  $('mode').value=''
+  $('name').value=''
+  plan()
+  load()
+ }
+ current=s;locked=active
+ $('controls').disabled=active
+ $('state').textContent=s.status
+ $('pause').disabled=!['Paused','Running'].includes(s.status)
+ $('pause').textContent=s.status==='Paused'?'Resume':'Pause'
+ $('stop').disabled=!active||s.status==='Evaluating'
+ $('info').textContent=s.run?(s.settings.name||s.run)+' · '+s.settings.texts.join(', ')+'\n'+(s.mode||''):''
+ if(s.error)$('error').textContent=s.error
+ const done=s.step-s.initial
+ $('bar').value=s.target?done/(s.target-s.initial):0
+ $('stats').textContent=s.target?'Step '+s.step+' / '+s.target+' · Loss '+(s.loss===null?'—':s.loss.toFixed(5))+
+ '\nActive '+s.elapsed.toFixed(1)+' s · '+(done/s.elapsed).toFixed(1)+' steps/s · Remaining '+(done&&active?Math.ceil((s.target-s.step)*s.elapsed/done)+' s':'—')+
+ '\nWorker PID '+s.pid+' · Average CPU '+s.cpu.toFixed(1)+'% · Private RAM '+(s.memory===null?'Unavailable':s.memory.toFixed(1)+' MiB'):''
+ $('saved').textContent=(s.saved||[]).join(' · ')||'No checkpoints yet.'
+ chart(s.history||[])
+}
+async function request(action){
+ if(busy)return
+ busy=true
+ try{
+  if(!ready)await load()
+  const r=action?await fetch('/training',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,run:current.run,options:settings()})}):await fetch('/status')
+  const s=await r.json()
+  if(!r.ok)throw Error(s.error)
+  if(action)$('error').textContent=''
+  update(s)
+ }catch(e){$('error').textContent=e.message}
+ finally{busy=false}
+}
+$('reset').onclick=()=>apply(base)
+$('form').oninput=plan
+$('form').onsubmit=e=>{e.preventDefault();request('start')}
+$('pause').onclick=()=>request(current.status==='Paused'?'resume':'pause')
+$('stop').onclick=()=>request('stop')
+
+request()
+setInterval(()=>request(),1000)
+</script></html>

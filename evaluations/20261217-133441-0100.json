@@ -1,0 +1,19 @@
+{
+  "checkpoint": "20261217-133441/0100.pt",
+  "results": [
+    {
+      "text": "if.txt",
+      "sha256": "5df451daac670407207fa1d69a52d16f371177ae45a3b9c27db2998436a3d8d6",
+      "correct": 511,
+      "total": 1463,
+      "longest": 6,
+      "exact": 0,
+      "lines": 32,
+      "prompt": "If you can keep",
+      "continuation": 0,
+      "expected": " ",
+      "predicted": "t",
+      "loss": 2.1354063976650277
+    }
+  ]
+}

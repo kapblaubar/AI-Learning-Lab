@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model Evaluation · Kipling</title>
+<style>
+body{max-width:1020px;margin:5vh auto;padding:0 5%;background:#f8f5ec;color:#183d37;font:16px/1.5 system-ui}
+h1,h2{font:normal 42px Georgia;margin:16px 0}h2{font-size:28px}
+small{letter-spacing:2px;font-weight:700}a{color:inherit}header a{float:right}
+button,input,select{font:inherit;padding:10px;border:1px solid #9eb7ab;background:#fffef9;color:inherit;border-radius:6px;max-width:100%;box-sizing:border-box}
+input,select{width:100%}input[type=checkbox]{width:auto;accent-color:#165649}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+#evaluate{background:#165649;color:white}#stop{color:#923f17}
+fieldset{padding:0;border:0;min-width:0;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+label,legend{font-weight:600}label input,label select{display:block;margin:6px 0;font-weight:400}
+label em,form p{display:block;font:14px/1.5 system-ui;color:#48655e}
+#texts label{display:inline-flex;align-items:center;gap:6px;margin-right:14px}
+section{border-top:2px solid #165649;margin-top:24px}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+progress{width:100%;accent-color:#165649;height:18px}
+#stats,#info,#error{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#error{color:#923f17}canvas{width:100%;height:180px;background:#fffef9}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:9px;text-align:right;border-bottom:1px solid #cfdbd1;white-space:nowrap}
+th{position:sticky;top:0;background:#165649;color:white}
+</style>
+<header><small>AI LEARNING LAB</small><nav><a href="/" target="_blank" rel="noopener">Playground ↗</a> <a href="/training" target="_blank" rel="noopener">Training Lab ↗</a></nav></header>
+<section id="evaluation">
+<h1>Model Evaluation</h1>
+<p>When training finishes or you stop and save, the lab scores the final checkpoint on every text in <code>data/</code>. You can also test any saved checkpoint without changing its weights.</p>
+<label>Checkpoint to evaluate<select id="testModel"></select></label>
+<button disabled id="evaluate">Evaluate checkpoint</button>
+<p role="status" id="testState"></p>
+<p id="missing"></p>
+<label>Compare scores for<select id="testText"></select></label>
+<p id="testInfo"></p>
+<div style="overflow:auto;max-height:440px"><table id="scores">
+<thead><tr><th>Run</th><th>Step</th><th>Accuracy</th><th>Exact lines</th><th>Longest streak</th><th>Opening streak</th><th>Loss</th></tr></thead>
+<tbody></tbody></table></div>
+<p id="firstMiss"></p>
+<details open><summary>How to read the scores</summary>
+<p><b>Accuracy</b> counts correct next characters at temperature zero. Each prediction gets up to 128 preceding characters from the original text. After a mistake, the model gets the correct context again.</p>
+<p><b>Exact lines</b> counts nonblank lines with every character correct given the preceding passage. We supply the first character of the text and exclude line breaks from this count.</p>
+<p><b>Longest streak</b> counts consecutive correct predictions anywhere. <b>Opening streak</b> counts how many characters the model generates correctly after the opening prompt before its first mistake.</p>
+<p><b>Loss</b> averages cross-entropy over all next characters. Lower is better. Scores on training material measure recall and cannot tell us how well the model handles unfamiliar writing.</p>
+</details>
+</section>
+<script>
+const $=id=>document.getElementById(id)
+let reports=[],lastResults='',testing=false
+let texts=[],menuKey=''
+let runNames={}
+function refreshMenu(data){
+ runNames=data.runs
+ const key=JSON.stringify(data)
+ if(key===menuKey)return
+ menuKey=key
+ texts=data.texts
+ const menu=$('testModel')
+ const previous=menu.value
+ menu.replaceChildren()
+ for(const f of data.models.slice().reverse()){
+  const [run,name]=f.split('/')
+  menu.add(new Option(runNames[run].name+' · '+parseInt(name)+' steps',f))
+ }
+ if(data.models.includes(previous))menu.value=previous
+ renderScores()
+}
+function renderScores(){
+ const selected=reports.find(r=>r.checkpoint===$('testModel').value)
+ const missing=texts.filter(name=>!selected||!selected.results.some(r=>r.text===name&&!r.error))
+ $('missing').textContent=!$('testModel').value?'Train a model first.':missing.length?
+  'No score for '+missing.join(', ')+'. Choose Evaluate checkpoint to score all current texts.':'' 
+ const key=$('testText').value
+ const body=$('scores').tBodies[0]
+ body.replaceChildren()
+ $('testInfo').textContent=''
+ $('firstMiss').textContent=key?'No score for this checkpoint and text version.':''
+ for(const report of reports){
+  const r=report.results.find(x=>JSON.stringify([x.text,x.sha256])===key)
+  if(!r)continue
+  if(r.error){$('testInfo').textContent=r.error;continue}
+  const [run,name]=report.checkpoint.split('/')
+  $('testInfo').textContent=r.total.toLocaleString()+' predictions · Opening prompt '+JSON.stringify(r.prompt)
+  const tr=body.insertRow()
+  const values=[runNames[run]?.name||run,parseInt(name),(100*r.correct/r.total).toFixed(2)+'%',r.exact+'/'+r.lines,r.longest,r.continuation,r.loss.toFixed(4)]
+  for(const v of values)tr.insertCell().textContent=v
+  if(report.checkpoint===$('testModel').value){
+   tr.style.background='#dbe9de'
+   $('firstMiss').textContent='Selected checkpoint · '+r.correct+' correct out of '+r.total+'. '+(r.expected?'First opening error after '+r.continuation+' characters. Generated '+JSON.stringify(r.predicted)+', expected '+JSON.stringify(r.expected)+'.':'Matched the entire continuation.')
+  }
+ }
+}
+function displayTests(data){
+ $('evaluate').disabled=data.running||!$('testModel').value
+ $('testState').textContent=data.running?'Evaluating '+data.checkpoint+'…':data.failed?'Evaluation failed. Check the server log.':data.reports.length+' saved reports'
+ const signature=JSON.stringify(data.reports)
+ if(lastResults===signature)return
+ lastResults=signature
+ reports=data.reports.sort((a,b)=>b.checkpoint.split('/')[0].localeCompare(a.checkpoint.split('/')[0])||parseInt(b.checkpoint.split('/')[1])-parseInt(a.checkpoint.split('/')[1]))
+ const old=$('testText').value
+ $('testText').replaceChildren()
+ const seen=new Set()
+ for(const report of reports)for(const r of report.results){
+  const key=JSON.stringify([r.text,r.sha256])
+  if(!seen.has(key))$('testText').add(new Option(r.text+' · '+(r.sha256||'unavailable').slice(0,8),key))
+  seen.add(key)
+ }
+ if(seen.has(old))$('testText').value=old
+ renderScores()
+}
+async function checkTests(start=false){
+ if(testing)return
+ testing=true
+ try{
+  if(!start)refreshMenu(await (await fetch('/settings')).json())
+  const response=start?await fetch('/training',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'evaluate',checkpoint:$('testModel').value})}):await fetch('/evaluations')
+  const data=await response.json()
+  if(!response.ok)throw Error(data.error)
+  displayTests(data)
+ }catch(e){$('testState').textContent=e.message}
+ finally{testing=false}
+}
+$('testText').onchange=renderScores
+$('testModel').onchange=renderScores
+$('evaluate').onclick=()=>checkTests(true)
+checkTests()
+window.addEventListener('focus',()=>checkTests())
+setInterval(()=>{if(!document.hidden)checkTests()},2500)
+
+</script></html>

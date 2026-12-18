@@ -1,0 +1,27 @@
+# Python environments and generated caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local settings and secrets
+.env
+.env.*
+.aws/
+.codex/
+.agents/
+.vscode/
+.idea/
+*.pem
+*.key
+.DS_Store
+
+# Local worker diagnostics and temporary writes
+*.log
+*.tmp
+checkpoints/*/status.json
+checkpoints/*/pause
+checkpoints/*/stop

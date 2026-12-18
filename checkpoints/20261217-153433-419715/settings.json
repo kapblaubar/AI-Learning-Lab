@@ -1,0 +1,13 @@
+{
+  "parent": "",
+  "texts": [
+    "if.txt"
+  ],
+  "steps": 3000,
+  "rate": 0.003,
+  "batch": 8,
+  "interval": 500,
+  "sha256": "5df451daac670407207fa1d69a52d16f371177ae45a3b9c27db2998436a3d8d6",
+  "torch": "2.14.1+cpu",
+  "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]"
+}

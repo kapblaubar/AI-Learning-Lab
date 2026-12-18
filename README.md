@@ -1,0 +1,187 @@
+# AI Learning Lab
+
+[December 17 session log and next experiment](SESSION-2026-12-17.md)
+
+Build and inspect a small character-level transformer on a CPU with PyTorch.
+The lab includes four training runs using Rudyard Kipling’s *If—* and
+*Gunga Din*, separately and together. Explore saved models in the browser,
+train a new branch, or compare evaluation reports without retraining.
+
+The 32 lines in `data/if.txt` come from [Rewards and Fairies](https://www.gutenberg.org/ebooks/556).
+The training copy uses ASCII punctuation. The model predicts one character at a time
+using up to 128 characters of context.
+
+## Run the lab
+
+On Ubuntu, open a terminal in the project directory. For a fresh clone,
+create a virtual environment and install CPU PyTorch once. The saved
+experiments used Python 3.10 and PyTorch 2.14.1+cpu.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+```
+
+Start the local server from the project directory.
+
+```bash
+.venv/bin/python main.py
+```
+
+Open [the local lab](http://127.0.0.1:8765). Stop it with Ctrl+C.
+To train from the terminal, running `.venv/bin/python train.py` starts a
+fresh training run in a new timestamped directory. Refocus the playground to
+discover new checkpoints. Training saves model weights, optimizer state, CPU random state and step
+number alongside the architecture configuration.
+
+## Two experiments
+
+- Select Untrained, enter `keep` and choose Next character. Inspect dimension 1.
+  The first residual row for the final p has mean approximately 0.00069557.
+- Select 2,000 steps, temperature zero and enter `If you can keep`. Generate
+  120 characters and select First difference. Prediction 7 chose a over h in
+  the original run. At zero the displayed probabilities use temperature 1
+  and generation chooses the largest score. Poem comparisons require a unique
+  exact prompt match. Insertions and deletions can shift all later comparisons.
+
+## Lab resources & performance
+
+Expand this section below the prediction inspector after generation.
+Choosing another character displays its stored trace and keeps the same run totals.
+
+### Memory
+
+Linux reports this server's private resident memory through
+`/proc/self/smaps_rollup`. The lab adds Private_Clean and Private_Dirty.
+Shared pages, other processes and the browser are excluded. Missing counters
+appear as Unavailable. One MiB is 1,024 KiB.
+
+| Reading | When it is taken |
+| --- | --- |
+| Startup | Once after Python, PyTorch and model imports, before serving requests |
+| Before loading | Each request before reading the checkpoint |
+| Model loaded | After copying the weights and releasing the checkpoint dictionary |
+| Sampled peak | Highest reading at model load, after the first character, every 16 characters and at completion |
+| Generation finished | Before the comparison replay, with model and trace still live |
+
+Brief peaks between samples can be missed. Python and PyTorch reuse allocations.
+A later run may show little change even when it stores many predictions.
+The 37,568 float32 parameters occupy 146.75 KiB for one copy.
+The component table excludes buffers, temporary tensors and interpreter overhead.
+Do not add weight or trace sizes to the process readings.
+
+### Timing and inspector cost
+
+CPU time counts all threads of the serial Python server during checkpoint loading
+and traced generation. Average CPU is 100 times CPU time divided by elapsed time.
+100% represents one CPU core. Other programs can affect elapsed time. PyTorch
+uses one intra-operation thread. No CPU affinity or memory cap is imposed.
+First-character latency includes loading. Throughput includes loading and sampling.
+These measurements exclude the replay, size estimation, JSON serialization,
+network transfer and browser rendering.
+
+Every generation also runs a second pass without tracing or probability ranking.
+Both timed loops include the same memory probes and exclude loading. The replay
+restores the initial sampling state and preserves the generator state for the next
+request. The comparison is unavailable if the output differs. Replay adds waiting
+time even when the panel is closed. Cache warming and scheduling can make the
+time difference negative. Compare several runs of the same prompt and length.
+
+Saved prediction data estimates the Python objects retained in the steps list.
+It uses recursive sys.getsizeof with duplicate identities counted once and
+dictionary keys omitted. Shared scalar objects may be included. This estimate
+excludes temporary work, allocator overhead and browser storage.
+
+## Train from the original poem in your browser
+
+1. Start the server and open [Training Lab](http://127.0.0.1:8765/training)
+   in a new tab from the playground. No checkpoint is required to start.
+2. Choose **Restore original If— settings**. Check that the starting model
+   is New model, seed 42, and only If— is checked. The defaults are 2,000
+   steps, AdamW learning rate 0.003, eight passages per batch and saves
+   every 500 steps. The original corpus has 1,464 ASCII characters.
+3. Press **Start training** once. Watch batch loss and the separate worker's
+   CPU and private memory. Pause keeps the worker in memory. Resume continues
+   it. Stop and save finishes the current step and preserves a checkpoint.
+   Leave the server running. Reopening the tab reconnects to that server's run.
+4. Switch back to the playground. Its menu refreshes on focus and preserves
+   the prior selection. Select the new timestamp and step. Try the experiments
+   above. The original 2,000-step run ended with batch loss about 0.0723.
+   This measures performance on sampled training passages, not unseen text.
+
+Fresh runs save at step 0, step 100 if reached, the chosen interval and
+the final step. Defaults add a 1,500-step checkpoint to the original five.
+The terminal command uses the same defaults. The browser manages one worker
+at a time. The server and worker each use one PyTorch intra-operation thread.
+Closing the tab leaves training running. Restarting the server loses the
+connection to an existing worker, so stop and save before a server restart.
+
+### Continue or change material
+
+Select **Continue a saved model**, choose a model and a checkpoint, then enter the number of additional
+steps. For example, 2,000 plus 3,000 ends at 5,000 in a new directory.
+Original 20261217-133441 checkpoints restore weights only. New runs restore
+AdamW and PyTorch CPU random state too, and use the learning rate you enter.
+Keep the same rate, batch size and corpus to reproduce an uninterrupted run.
+To change material, place ASCII .txt files in data, refresh Training Lab and
+check one or more. Files are joined with a newline in displayed order.
+Both If— and Gunga Din are available. The Playground comparison text is separate from your model selection.
+
+Each run under checkpoints has a corpus.txt snapshot, settings.json with the
+corpus SHA-256, source checkpoint, versions and settings, status.json with
+progress and sampled loss, and numbered model files. Browser runs also log
+to worker.log. Preserve the original corpus and model code. Exact numerical
+reproduction depends on the software and CPU environment.
+
+The Model size section shows the selected .pt file size on disk separately
+from the raw parameter total. Training state can increase the file size
+even when two checkpoints have identical model weights. For repeatable
+comparisons use the same prompt and temperature zero.
+
+## Evaluate a checkpoint
+
+Open [Model evaluation](http://127.0.0.1:8765/evaluation) in its own tab from either the playground or Training Lab.
+Finishing a run or using Stop and save automatically scores its last checkpoint
+after saving. Training time excludes scoring. For intermediate or older steps,
+choose a checkpoint and press **Evaluate checkpoint**. This reads the weights
+without updating them. Reports live in evaluations/ and rerunning replaces
+that checkpoint's report. Each current data/*.txt file gets a separate score,
+even if training used other texts. Compare the same filename and content hash.
+
+The first character is supplied. Each subsequent prediction receives up to
+128 correct preceding characters. Greedy choices use the playground's printable
+ASCII and newline filter. Accuracy counts correct guesses and longest streak
+counts consecutive hits, including spaces and line breaks. Exact lines count
+nonblank lines with no errors in their text, given the correct preceding
+passage. The first line gets the initial character for free. Line endings do
+not count toward line accuracy. Loss is mean cross-entropy in nats over the
+full vocabulary with no temperature scaling.
+
+The opening streak starts after the first 15 characters (or fewer for short
+texts). Until the first wrong guess, greedy generation sees the same history
+as the true text. After a mistake the full-text test restores the true prefix,
+while ordinary generation continues from its mistake. Scores on a training
+poem measure recall. For generalization, evaluate a separate unseen text.
+
+## Gunga Din
+
+`data/gunga_din.txt` contains the five stanzas of Kipling’s *Gunga Din*
+from [Project Gutenberg’s Barrack-room Ballads](https://www.gutenberg.org/ebooks/2819).
+As with If—, the training file omits the title and indentation, uses ASCII
+punctuation and retains the original line and stanza breaks. Refresh Training
+Lab to see both files. Only If— is selected by default.
+
+## Name a run and continue it
+
+The Training Lab asks you to choose a starting point. Pick New model from
+scratch for fresh weights, or Continue a saved model for an existing checkpoint.
+Enter a new run name or leave it blank to use the selected texts. Names appear
+in the playground, training controls and evaluation results. Checkpoint files
+still use timestamped paths. Selecting a comparison poem in the playground
+changes the reference for highlighting and leaves the model unchanged.
+
+For the forgetting experiment choose If— · Extended, 2500 steps. Select
+Gunga Din only, name the run “If then Gunga Din” and check that the preview
+shows step 2500 to 4500 before submitting. The playground's Continue training
+link preselects its checkpoint and that run's material. Change the material
+for a different experiment.
