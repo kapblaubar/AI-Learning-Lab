@@ -29,7 +29,13 @@ class TransformerBlock(nn.Module):
                          variance=row.var(unbiased=False).item(), epsilon=self.norm1.epsilon,
                          gamma=self.norm1.gamma.tolist(), beta=self.norm1.beta.tolist(),
                          normalized=x[0, -1].tolist())
-        return self.norm2(x + self.feed_forward(x), debug=debug)
+        feed = self.feed_forward(x)
+        residual = x + feed
+        output = self.norm2(residual, debug=debug)
+        if trace is not None:
+            trace.update(feed=feed[0, -1].tolist(), second=residual[0, -1].tolist(),
+                         output=output[0, -1].tolist())
+        return output
 
 
 class LanguageModel(nn.Module):
@@ -42,9 +48,15 @@ class LanguageModel(nn.Module):
 
     def forward(self, tokens, debug=False, trace=None):
         x = self.embeddings(tokens)
-        # Inspect only the first block for the prompt's final token.
-        for index, block in enumerate(self.blocks):
-            x = block(x, debug=debug, trace=trace if index == 0 else None)
+        if trace is not None:
+            trace.update(token=self.embeddings.token_embedding.weight[tokens[0, -1]].tolist(),
+                         position=self.embeddings.position_embedding.weight[tokens.size(1)-1].tolist(),
+                         blocks=[])
+        for block in self.blocks:
+            details = {} if trace is not None else None
+            x = block(x, debug=debug, trace=details)
+            if trace is not None:
+                trace['blocks'].append(details)
         # Each position predicts the next character. Cross entropy expects
         # raw scores (logits), so we only use softmax when generating.
         return self.readout(x)

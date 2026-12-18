@@ -1,6 +1,7 @@
 """Local prompt playground. Run with .venv/bin/python main.py."""
 import json
 import os
+import selectors
 import sys
 import subprocess
 from evaluate import REPORTS
@@ -12,6 +13,10 @@ import torch
 from model.config import ModelConfig
 from model.tokenizer import CharacterTokenizer
 from model.transformer import LanguageModel
+
+LAN_IP = '192.168.1.81'
+PORT = 8765
+ALLOWED_ORIGINS = {f'http://{host}:{PORT}' for host in ('127.0.0.1', 'localhost', LAN_IP)}
 
 ROOT = Path(__file__).resolve().parent
 evaluator = None
@@ -132,7 +137,7 @@ def generate(checkpoint, prompt, count, temperature, comparison='if.txt'):
         reference = poem[offset:offset + count]
 
     steps = []
-    metadata = dict(config=vars(config),
+    metadata = dict(config=vars(config), temperature=temperature,
                  parameters=sum(p.numel() for p in model.parameters()))
     # Replay the same random draws later without changing the next request.
     rng = torch.get_rng_state()
@@ -145,7 +150,12 @@ def generate(checkpoint, prompt, count, temperature, comparison='if.txt'):
         scores = model(window, trace=trace)[0, -1, allowed]
         probs = (scores / (temperature or 1)).softmax(0)
         choice = int(torch.multinomial(probs, 1).item() if temperature else scores.argmax())
-        ids.append(int(allowed[choice]))
+        selected = int(allowed[choice])
+        trace.update(selected=selected, weights=model.readout.weight[selected].tolist(),
+                     bias=model.readout.bias[selected].item(), score=scores[choice].item(),
+                     probability=probs[choice].item(), candidates=len(allowed),
+                     log_total=torch.logsumexp(scores / (temperature or 1), 0).item())
+        ids.append(selected)
         if i == 0:
             first = time.perf_counter() - start_time
         expected = reference[i] if reference and i < len(reference) else None
@@ -232,7 +242,7 @@ class Playground(BaseHTTPRequestHandler):
             size = int(self.headers.get('Content-Length', '0'))
             if self.path == '/training' and 0 < size <= 65536:
                 if (self.headers.get('Content-Type') != 'application/json' or
-                        self.headers.get('Origin') not in ('http://127.0.0.1:8765', 'http://localhost:8765')):
+                        self.headers.get('Origin') not in ALLOWED_ORIGINS):
                     return self.send_error(403)
                 return self.reply(training_command(json.loads(self.rfile.read(size))))
             if self.path != '/generate' or not 0 < size <= 65536:
@@ -244,6 +254,18 @@ class Playground(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     torch.set_num_threads(1)
-    server = HTTPServer(('127.0.0.1', 8765), Playground)
-    print('Open http://127.0.0.1:8765')
-    server.serve_forever()
+    # Keep requests serialized across both addresses for shared model state.
+    with selectors.DefaultSelector() as listeners:
+        for host in ('127.0.0.1', LAN_IP):
+            try:
+                server = HTTPServer((host, PORT), Playground)
+            except OSError as error:
+                if host != LAN_IP:
+                    raise
+                print(f'LAN access unavailable: {error}', file=sys.stderr)
+                continue
+            listeners.register(server, selectors.EVENT_READ)
+            print(f'Open http://{host}:{PORT}', flush=True)
+        while True:
+            for key, _ in listeners.select():
+                key.fileobj.handle_request()
