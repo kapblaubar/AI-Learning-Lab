@@ -4,11 +4,14 @@ import os
 import selectors
 import sys
 import subprocess
+import knowledge
+import lab_reports
 from evaluate import REPORTS
-from train import BASE, checkpoints, prepare, run_catalog, text_title
+from train import BASE, checkpoints, prepare, publish, run_catalog, text_title
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+import lessons
 import torch
 from model.config import ModelConfig
 from model.tokenizer import CharacterTokenizer
@@ -47,6 +50,8 @@ def training_status():
 def training_command(body):
     global active, worker
     action = body['action']
+    if action in ('start', 'teach', 'evaluate') and report_run == 'pdf' and experiment_status()['running']:
+        raise ValueError('The PDF is being built. Wait for it to finish before starting a new run.')
     if action == 'evaluate':
         global evaluator, evaluating
         if evaluator and evaluator.poll() is None:
@@ -55,10 +60,14 @@ def training_command(body):
         path = checkpoints()[evaluating]
         evaluator = subprocess.Popen([sys.executable, str(ROOT / 'evaluate.py'), str(path)])
         return evaluation_status()
-    if action == 'start':
+    if action in ('start', 'teach'):
         if worker and worker.poll() is None:
             raise ValueError('A run is already active')
-        run = prepare(body['options'])
+        qa = knowledge.training_snapshot(body['version']) if action == 'teach' else None
+        if body['options'].get('lesson') in ('facts','reading','answers') and 'factsVersion' in body:
+            if body['factsVersion'] != lessons.fact_library()['version']:
+                raise ValueError('Facts changed. Refresh the page to review them before training.')
+        run = prepare(body['options'], qa=qa)
         with (run / 'worker.log').open('w') as log:
             worker = subprocess.Popen([sys.executable, str(ROOT / 'train.py'), str(run)],
                                       stdout=log, stderr=subprocess.STDOUT)
@@ -72,6 +81,49 @@ def training_command(body):
     else:
         raise ValueError('Unknown action')
     return training_status()
+
+
+report_worker = None
+report_run = None
+PDF_FILE = ROOT / 'AI-Learning-Lab-reports.pdf'
+PDF_PROGRESS = ROOT / '.pdf-progress.json'
+
+
+
+def experiment_status():
+    code = report_worker.poll() if report_worker else 0
+    progress = lab_reports.read(PDF_PROGRESS)
+    return dict(running=code is None, failed=bool(code), run=report_run,
+                pdfReady=PDF_FILE.is_file(), pdfMessage=progress.get('message',''))
+
+
+def experiments(body):
+    global report_worker, report_run, active
+    action = body['action']
+    if action == 'detail':
+        return lab_reports.read(lab_reports.entries('report')[body['key']])
+    if any(p and p.poll() is None for p in (worker, evaluator, report_worker)):
+        raise ValueError('Wait for the current training or evaluation to finish.')
+    if action == 'pdf':
+        publish(PDF_PROGRESS, dict(message='Checking saved steps…'))
+        with (ROOT / 'report_pdf.log').open('w') as log:
+            report_worker = subprocess.Popen([sys.executable, str(ROOT / 'report_pdf.py')],
+                                             stdout=log, stderr=subprocess.STDOUT)
+        report_run = 'pdf'
+        return experiment_status()
+    key = body['key']
+    if action == 'evaluate':
+        if key not in run_catalog(checkpoints()):
+            raise ValueError('Select an available run.')
+        report_worker = subprocess.Popen([sys.executable, str(ROOT / 'lab_reports.py'), key])
+        report_run = key
+    elif action in ('trash', 'restore'):
+        lab_reports.move(body['kind'], key, action == 'restore')
+        if body['kind'] == 'run' and active and active.name == key:
+            active = None
+    else:
+        raise ValueError('Unknown experiment action')
+    return experiment_status()
 
 
 def private_kib():
@@ -219,6 +271,27 @@ class Playground(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/models':
             self.reply(list(checkpoints()))
+        elif self.path == '/experiments':
+            self.reply((ROOT / 'experiments.html').read_text(), mime='text/html')
+        elif self.path == '/reports.pdf':
+            if not PDF_FILE.is_file():
+                return self.send_error(404)
+            data = PDF_FILE.read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/pdf')
+            self.send_header('Content-Disposition', 'attachment; filename="AI-Learning-Lab-reports.pdf"')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(data)
+        elif self.path == '/experiment-data':
+            self.reply(dict(lab_reports.overview(), job=experiment_status()))
+        elif self.path == '/experiment-status':
+            self.reply(experiment_status())
+        elif self.path == '/knowledge':
+            self.reply((ROOT / 'knowledge.html').read_text(), mime='text/html')
+        elif self.path == '/library':
+            self.reply(knowledge.library())
         elif self.path == '/training':
             self.reply((ROOT / 'training.html').read_text(), mime='text/html')
         elif self.path == '/evaluation':
@@ -230,8 +303,17 @@ class Playground(BaseHTTPRequestHandler):
         elif self.path == '/settings':
             files = checkpoints()
             texts = sorted(p.name for p in (ROOT / 'data').glob('*.txt'))
-            self.reply(dict(base=BASE, texts=texts, titles={n: text_title(n) for n in texts},
-                            models=list(files), runs=run_catalog(files)))
+            runs = run_catalog(files)
+            for key, run in runs.items():
+                if run['lesson']:
+                    path = ROOT / 'checkpoints' / key / 'status.json'
+                    saved = json.loads(path.read_text()) if path.exists() else {}
+                    run['finished'] = saved.get('step') if saved.get('status') == 'Complete' else None
+                    run['target'] = saved.get('target')
+            last_qa = max((path.stat().st_mtime for path in files.values()
+                           if 'Knowledge Lab' in runs[path.parent.name]['texts']), default=None)
+            self.reply(dict(facts=lessons.fact_library(), lessons=lessons.TITLES, lastQA=last_qa, base=BASE, texts=texts, titles={n: text_title(n) for n in texts},
+                            models=list(files), runs=runs))
         elif self.path == '/':
             self.reply((ROOT / 'index.html').read_text(), mime='text/html')
         else:
@@ -240,15 +322,22 @@ class Playground(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             size = int(self.headers.get('Content-Length', '0'))
-            if self.path == '/training' and 0 < size <= 65536:
+            if self.path in ('/training', '/library', '/experiment-data', '/facts') and 0 < size <= 2000000:
                 if (self.headers.get('Content-Type') != 'application/json' or
                         self.headers.get('Origin') not in ALLOWED_ORIGINS):
                     return self.send_error(403)
-                return self.reply(training_command(json.loads(self.rfile.read(size))))
+                body = json.loads(self.rfile.read(size))
+                if self.path == '/facts':
+                    return self.reply(lessons.save_facts(body))
+                if self.path == '/experiment-data':
+                    return self.reply(experiments(body))
+                if self.path == '/library':
+                    return self.reply(knowledge.command(body, checkpoints()))
+                return self.reply(training_command(body))
             if self.path != '/generate' or not 0 < size <= 65536:
                 raise ValueError('Invalid request')
             self.reply(generate(**json.loads(self.rfile.read(size))))
-        except (ValueError, KeyError, TypeError) as error:
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
             self.reply(dict(error=str(error)), 400)
 
 

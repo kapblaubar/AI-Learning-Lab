@@ -25,3 +25,10 @@ __pycache__/
 checkpoints/*/status.json
 checkpoints/*/pause
 checkpoints/*/stop
+
+# Items removed through experiment management
+.lab-trash/
+
+# Locally generated report archive
+/AI-Learning-Lab-reports.pdf
+/.pdf-progress.json

@@ -1,0 +1,17 @@
+{
+  "name": "Version 0.2 \u00b7 1. English",
+  "parent": "",
+  "texts": [
+    "1. English"
+  ],
+  "steps": 5000,
+  "rate": 0.0005,
+  "batch": 32,
+  "interval": 1000,
+  "version": "0.2",
+  "lesson": "english",
+  "answer_only": false,
+  "sha256": "c73160abf4aec4cc76b129032d5674d09b92a8d9a5bbe9bd09f2fa313a547c1a",
+  "torch": "2.14.1+cpu",
+  "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]"
+}

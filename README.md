@@ -185,3 +185,87 @@ Gunga Din only, name the run “If then Gunga Din” and check that the preview
 shows step 2500 to 4500 before submitting. The playground's Continue training
 link preselects its checkpoint and that run's material. Change the material
 for a different experiment.
+
+## Knowledge Lab
+
+Open [Knowledge Lab](http://127.0.0.1:8765/knowledge) to edit
+`knowledge/training.txt` and `knowledge/testing.txt`. Each question starts
+with `Q:` and its answer starts on the next line with `A:`. Use ASCII.
+The normalized pair must fit 128 characters including both prefixes and
+the intervening newline. Blank lines separate examples for readability.
+Load file replaces the editor contents and Save writes them to disk.
+Validation rejects duplicate questions across the two saved sets, ignoring
+case. Check paraphrases and factual overlap manually.
+
+Choose a checkpoint and evaluate before training for a baseline. Training
+snapshots the training pairs in a new run, sampling eight per step. Only
+the answer and its terminating newline contribute to loss. Test questions
+are never sampled from the test file. Evaluation generates greedily from
+the question and answer prefix, then compares the stripped output to the
+reference including case and punctuation. Inspect alternate answers by hand.
+The starter set includes fictional people, patterned drills and general
+facts. Story questions probe transfer and include material the poetry
+checkpoints have never seen.
+
+The LAN server has no login. Anyone who can reach it can edit the shared
+library and start training. Use it on a trusted network.
+
+## Experiment reports and cleanup
+
+Open [Experiment reports](http://127.0.0.1:8765/experiments) to score every
+saved checkpoint in a run. Select two reports to overlay their graphs.
+Training counts use the run's original Q/A snapshot. The test set is read
+when evaluation starts. Reports in lab_reports/ include generated test
+answers and dataset hashes. Quick tests in Knowledge Lab remain temporary.
+Only runs with a Q/A snapshot have training question scores.
+
+Under Manage runs and reports, move a complete run, a saved experiment
+report, or an individual poem evaluation to Trash. These are independent.
+Move dependent branches first. Restore parent runs before their children.
+Trash is stored in .lab-trash/ on the same disk, so moving items there
+cleans up menus without freeing storage. Refresh other open tabs after changes.
+
+## Train a model with the four lessons
+
+Open [Train a model](http://127.0.0.1:8765/training), select **New model**,
+**Version 0.2** and **1. English**, then click **Start training**.
+After each completed lesson, choose **Continue to** and click **Start training**
+again. You can also choose **Continue a saved model**, select its last saved
+step and choose the next lesson. Continuing always uses the saved architecture.
+
+Version 0.2 uses four blocks, four heads and 128 embedding dimensions. The
+portal suggests 5,000 steps per lesson, batches of 32 and a learning rate
+of 0.0005. These are experimental CPU settings. Shorten a run under
+**Training settings** if needed. Version 0.1 remains available, including
+**Choose poems only** and the original If— settings.
+
+The generated English exercises, facts and four original stories live in
+lessons.py. Later reading lessons include earlier material. Lesson 4 adds
+24 training prompts and 12 separate tests to the saved library in a new
+run folder. It reviews reading every fifth update. The editors still show
+the original library. **Test answers** and **Results** use the lesson 4
+test snapshot for models from that run. Select the run and **Create report**
+in Results. Compare models on identical test sets. For a controlled comparison
+with the original 30 tests, use **Questions & answers** to train on the
+original saved questions instead of selecting lesson 4.
+
+## Export all reports
+
+Open [Results](http://127.0.0.1:8765/experiments) and click **Export all
+reports to PDF**. The export includes all reports outside Trash, even when
+several reports cover the same run. A run with uncovered checkpoints gets a
+new report using its saved lesson tests or, if absent, today's test library.
+The report dates and dataset IDs identify how the scores were obtained.
+No model is retrained. Logged losses include intermediate steps for which no
+model was saved. The lab cannot reconstruct answers for those steps.
+
+The first export can take several minutes. If you close the tab, return to
+Results and click **Download latest PDF**. Re-export after creating or
+removing reports. The previous export remains available until replaced.
+The PDF includes model answers and may contain private training information.
+It is available to users who can reach the lab server.
+
+The export worker uses ReportLab and DejaVu Sans (Ubuntu packages
+`python3-reportlab` and `fonts-dejavu-core`). Running
+`.venv/bin/python report_pdf.py` while the lab is idle also writes
+`AI-Learning-Lab-reports.pdf` in the project directory.

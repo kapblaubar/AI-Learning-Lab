@@ -1,0 +1,15 @@
+{
+  "parent": "20261218-104310-636568/4500.pt",
+  "steps": 2000,
+  "rate": 0.001,
+  "batch": 8,
+  "interval": 500,
+  "name": "GD and IF \u00b7 step 4500 \u00b7 KL20261218-090529 \u00b7 step 4500 \u00b7 KL20261218-090529",
+  "texts": [
+    "Knowledge Lab"
+  ],
+  "answer_only": true,
+  "sha256": "c4de9fda700804ceca4bf434f94b6ab8ff705584eeabc6a55e3b0fcdf88d0afd",
+  "torch": "2.14.1+cpu",
+  "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]"
+}

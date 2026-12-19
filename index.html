@@ -11,13 +11,13 @@ textarea,pre{font:21px/1.55 Georgia;width:100%;box-sizing:border-box;white-space
 button{cursor:pointer}button:first-child{background:#165649;color:white}button:disabled{opacity:.5}
 pre{border-left:3px solid #c68545;padding-left:18px}span{color:#984510}
 </style>
-<nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><a href="/training" target="_blank" rel="noopener" style="float:right;background:#165649;color:white;padding:10px;border-radius:7px">Open Training Lab ↗</a><a style="color:inherit" href="/evaluation" target="_blank" rel="noopener">Model Evaluation ↗</a></nav>
+<nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><a href="/training" target="_blank" rel="noopener" style="float:right;background:#165649;color:white;padding:10px;border-radius:7px">Train a model ↗</a><a style="color:inherit" href="/evaluation" target="_blank" rel="noopener">Test poems ↗</a> <a style="color:inherit" href="/knowledge" target="_blank" rel="noopener">Questions & answers ↗</a> <a style="color:inherit" href="/experiments" target="_blank" rel="noopener">Results ↗</a></nav>
 <small>AI LEARNING LAB &nbsp; / &nbsp; RUDYARD KIPLING</small>
 <h1>Playground</h1>
-Type a few words and see how the model continues them. It sees the last 128 characters.
-<section><label>Model and checkpoint<select id="model"></select></label>
+Try a poem here. To check what the model learned, open <a href="/experiments" style="color:inherit">Results</a>. To ask questions, use <a href="/knowledge" style="color:inherit">Questions &amp; answers</a>.
+<section><label>Saved model<select id="model"></select></label>
 <label>Compare output with<select id="comparison"></select></label>
-<label>Temperature <output id="value">0.3</output><input type="range" id="temp" min="0" max="1.5" step=".1" value=".3"></label></section>
+<label>Randomness <output id="value">0.3</output><input type="range" id="temp" min="0" max="1.5" step=".1" value=".3"></label></section>
 <p id="trainingInfo"></p>
 <a id="continueLink" target="_blank" rel="noopener" style="color:inherit">Continue training this checkpoint ↗</a>
 <label>Prompt<textarea id="promptText" rows="3" maxlength="10000">If you can keep</textarea></label>
@@ -58,11 +58,11 @@ th{position:sticky;top:0;background:#e1ebe2}
 <p id="lookup"></p>
 <label style="display:inline">Follow dimension <select id="dimension"></select></label>
 <p id="addition"></p>
-<h3>2. Through both transformer blocks</h3>
+<h3>2. Through the transformer blocks</h3>
 <p>Read down each column. Block 1 passes its entire output vector to Block 2. The selected dimension is one coordinate of that vector. Attention mixes information from different positions, and the feed-forward network mixes dimensions at each position.</p>
 <div class="scroll"><table id="journey"></table></div>
-<p>Each block adds attention to its input and normalizes the sum. Then it expands the vector to 128 values, applies GELU (a nonlinear function), and projects back to 32. The block adds this update and normalizes again.</p>
-<details><summary>Explore attention and the first normalization in either block</summary>
+<p>Each block adds attention to its input and normalizes the sum. Then it expands the vector to four times its size, applies GELU (a nonlinear function), and projects back to its original size. The block adds this update and normalizes again.</p>
+<details><summary>Explore attention and the first normalization in any block</summary>
 <label>Inspect block <select id="block"></select></label>
 <p id="focusRow"></p>
 <p>Each column of attention weights adds up to 100% before rounding. Darker cells carry more weight in that head’s weighted sum of Value vectors.</p>
@@ -125,7 +125,7 @@ function drawTable(id,headers,rows){
 function showTrace(run){
  const block=el('block'), previousBlock=block.selectedIndex
  block.replaceChildren(...run.blocks.map((_,i)=>new Option(i+1,i)))
- block.selectedIndex=Math.max(0,previousBlock)
+ block.selectedIndex=Math.max(0,Math.min(previousBlock,run.blocks.length-1))
  block.onchange=()=>showTrace(run)
  const t={...run,...run.blocks[block.selectedIndex]}
  const c=t.config, n=t.ids.length, last=t.ids[n-1]
@@ -156,7 +156,7 @@ function showTrace(run){
  const dim=el('dimension')
  const previous=dim.selectedIndex
  dim.replaceChildren(...t.embedding.map((_,i)=>new Option(i+1,i)))
- dim.selectedIndex=Math.max(0,previous)
+ dim.selectedIndex=Math.max(0,Math.min(previous,dim.options.length-1))
  dim.onchange=()=>{
   const i=dim.selectedIndex
   el('addition').textContent='Token '+fmt(t.token[i])+' + position ('+fmt(t.position[i])+') = '+fmt(t.blocks[0].embedding[i])
@@ -199,7 +199,8 @@ async function refreshModels(){
   const run=data.runs[menu.value.split('/')[0]]
   el('continueLink').hidden=!run
   if(!run)return
-  el('continueLink').href='/training#parent='+encodeURIComponent(menu.value)
+  const destination=run.texts.includes('Knowledge Lab')?'/knowledge#':'/training#parent='
+  el('continueLink').href=destination+encodeURIComponent(menu.value)
   const material=run.texts.map(t=>data.titles[t]||t).join(' + ')
   const source=run.parent?data.runs[run.parent.split('/')[0]]?.name||run.parent:'fresh weights'
   el('trainingInfo').textContent='Run material · '+material+'  |  Started from '+source+

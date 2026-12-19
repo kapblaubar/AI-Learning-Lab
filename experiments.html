@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Results · AI Learning Lab</title>
+<style>
+body{max-width:1100px;margin:4vh auto;padding:0 4%;background:#f8f5ec;color:#183d37;font:16px/1.5 system-ui}
+nav,.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}a{color:inherit}
+small{margin-right:auto;font-weight:bold;letter-spacing:2px}
+h1,h2{font:normal 44px Georgia;margin:18px 0 10px}h2{font-size:28px}
+section{border-top:2px solid #165649;margin:26px 0;padding-top:4px}
+button,select{font:inherit;border-radius:6px;padding:9px;background:#fffef9;border:1px solid #aec2b8;color:inherit;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.5}button.primary{background:#165649;color:white}
+.danger,output,#warning{color:#943d18}
+table{width:100%;border-collapse:collapse;background:#fffdf7;font-variant-numeric:tabular-nums}
+th,td{padding:9px;text-align:left;border-bottom:1px solid #cedbd3}th{font-size:14px}
+.scroll{overflow:auto;margin:12px 0}td{white-space:nowrap}
+#answers td{white-space:normal;overflow-wrap:anywhere;min-width:120px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}
+figure{margin:0;padding:14px;background:#fffdf7;border:1px solid #dedbcf;border-radius:9px}figcaption{font-weight:600}
+canvas{width:100%;height:175px;display:block}
+label{display:block;margin:12px 0}label select{display:block;width:100%;margin-top:4px}
+summary{cursor:pointer;font-weight:bold}output{display:block;position:sticky;top:0;background:#f8f5ec;padding:6px 0}
+.archive{background:#e3eee4;padding:15px 22px;border-radius:12px;margin:18px 0 26px}
+.archive h2{margin-top:0}
+#pdfStatus{margin-bottom:0;font-size:14px}
+</style>
+<nav><small>AI LEARNING LAB</small><a href="/">Playground</a><a href="/knowledge">Questions & answers</a><a href="/training">Train a model</a><a href="/evaluation">Test poems</a><a href="#manage">Manage runs &amp; reports</a></nav>
+<h1>Results</h1>
+<div class="archive">
+<h2>All reports in one PDF</h2>
+<p>Includes every saved report, every saved step, test answers, poem evaluations and recorded losses. Missing reports are scored and saved automatically. Items in Trash are excluded.</p>
+<div class="row"><button class="primary" id="pdf" disabled>Export all reports to PDF</button>
+<a id="download" hidden download href="/reports.pdf">Download latest PDF</a></div>
+<p id="pdfStatus" role="status"></p></div>
+<p>Read a saved report below or choose a training run to make a new one. Each report checks every saved model from that run.</p>
+<label>Training run<select id="run"></select></label>
+<div class="row"><button class="primary" id="build" disabled>Create report</button><button id="refresh">Refresh</button></div>
+<output id="message"></output>
+<section id="compare" hidden>
+<h2>Saved reports</h2>
+<label style="color:#106756">Report A<select id="first"></select></label>
+<label style="color:#a14815">Compare with report B (optional)<select id="second"></select></label>
+<p id="warning"></p>
+<div id="summary" aria-live="polite"></div><details><summary>See test answers</summary>
+<label>Report and step<select id="step"></select></label>
+<div class="scroll"><table id="answers"></table></div></details>
+<details><summary>Charts and scores by step</summary><p>A uses solid lines. B uses dashed lines.</p><div class="grid" id="plots"></div>
+<div class="scroll"><table id="scores"></table></div>
+<p>Training answers must match exactly, including the final line break. Test answers ignore extra space at the ends. Poem scores count correct next characters. Lower loss means better predictions on that training batch. A dash means no score.</p></details>
+
+</section>
+<section id="manage">
+<h2>Manage runs and reports</h2>
+<p>Moving a run to Trash removes all its checkpoints from the menus. Saved reports are independent. Restore items below. Trash still uses disk space on Ubuntu.</p>
+<label>Item type<select id="kind"><option value="run">Training run and all checkpoints</option><option value="report">Saved experiment report</option><option value="poem">Poem evaluation</option></select></label>
+<label>Item to remove<select id="item"></select></label>
+<button id="remove" class="danger" disabled>Move to Trash</button>
+<label>Trash<select id="bin"></select></label><button id="restore" disabled>Restore selected item</button>
+</section>
+<script>
+const $=id=>document.getElementById(id)
+let data, timer, detailID=0, initial=true
+async function api(body,path='/experiment-data'){
+ const response=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})
+ const result=await response.json()
+ if(!response.ok)throw Error(result.error||'Request failed')
+ return result
+}
+function error(e){$('message').textContent=e.message}
+function menu(id,options,preferred=$(id).value){
+ const el=$(id)
+ el.replaceChildren(...options.map(([value,label])=>new Option(label,value)))
+ if(preferred&&options.some(([value])=>value===preferred))el.value=preferred
+}
+function table(id,headers,rows){
+ const t=$(id)
+ t.replaceChildren()
+ const head=t.createTHead().insertRow()
+ for(const h of headers){const th=document.createElement('th');th.textContent=h;head.append(th)}
+ const body=t.createTBody()
+ for(const row of rows){
+  const tr=body.insertRow()
+  for(const cell of row)tr.insertCell().textContent=cell
+ }
+}
+function plot(title,series,percent=true){
+ const fig=document.createElement('figure'),caption=document.createElement('figcaption'),canvas=document.createElement('canvas')
+ caption.textContent=title
+ fig.append(caption,canvas);$('plots').append(fig)
+ const points=series.flat()
+ if(!points.length){canvas.remove();fig.append('Unavailable');return}
+ const w=canvas.clientWidth||320,h=175
+ canvas.width=w*2;canvas.height=h*2
+ const ctx=canvas.getContext('2d');ctx.scale(2,2)
+ const min=Math.min(...points.map(p=>p[0])),max=Math.max(...points.map(p=>p[0]))
+ const top=percent?Math.min(100,Math.max(5,Math.ceil(Math.max(...points.map(p=>p[1]))/5)*5)):Math.max(1,Math.ceil(Math.max(...points.map(p=>p[1]))))
+ const x=v=>48+(w-68)*(v-min)/(max-min||1),y=v=>146-130*v/top
+ ctx.font='12px system-ui';ctx.fillStyle='#425e59'
+ for(const v of [0,top/2,top]){
+  ctx.fillText(v+(percent?'%':''),2,y(v)+4)
+  ctx.fillStyle='#d7e1db';ctx.fillRect(46,y(v),w-60,1);ctx.fillStyle='#425e59'
+ }
+ ctx.fillText('Step '+min,46,168);ctx.textAlign='right'
+ if(max!==min)ctx.fillText(max,w-8,168)
+ series.forEach((line,i)=>{
+  ctx.strokeStyle=ctx.fillStyle=i?'#a14815':'#106756';ctx.lineWidth=2;ctx.setLineDash(i?[6,4]:[])
+  ctx.beginPath()
+  for(const [step,v] of line)ctx.lineTo(x(step),y(v))
+  ctx.stroke()
+  if(line.length<50)for(const [step,v] of line){ctx.beginPath();ctx.arc(x(step),y(v),3,0,Math.PI*2);ctx.fill()}
+ })
+}
+const pct=n=>n.toFixed(2)+'%'
+const fraction=(v,n)=>n?v+'/'+n+' · '+pct(100*v/n):'—'
+function compare(){
+ const keys=[$('first').value,$('second').value].filter(Boolean)
+ const reports=keys.map(k=>data.reports[k])
+ $('compare').hidden=!reports.length
+ if(!reports.length)return
+ const warnings=[]
+ if(reports.some(r=>r.overlap))warnings.push('Some test questions were in the training set. Check overlap counts below.')
+ for(const [field,name] of [['testVersion','test sets'],['trainVersion','training sets'],['poemVersion','poems'],['parent','starting checkpoints']]){
+  if(reports.length===2&&reports[0][field]!==reports[1][field])warnings.push('Different '+name+'.')
+ }
+ $('warning').textContent=warnings.join(' ')
+ $('plots').replaceChildren()
+ for(const [title,key,count] of [['Training accuracy','train','trainCount'],['Test accuracy','test','testCount'],['If— accuracy','if.txt'],['Gunga Din accuracy','gunga_din.txt']]){
+  plot(title,reports.map(r=>r.rows.filter(row=>row[key]!=null).map(row=>[row.step,count?100*row[key]/r[count]:row[key]])))
+ }
+ plot('Training loss',reports.map(r=>r.history),false)
+ const rows=[],steps=[],notes=[]
+ reports.forEach((r,i)=>{
+  const tag=i?'B':'A',start=r.rows[0],end=r.rows.at(-1)
+  const panel=document.createElement('article')
+  const heading=document.createElement('h3')
+  heading.textContent='Report '+tag+' · Final scores at step '+end.step
+  panel.append(heading)
+  const add=text=>{const p=document.createElement('p');p.textContent=text;panel.append(p)}
+  if(end.train!=null)add('Training questions — '+end.train+' of '+r.trainCount+' correct')
+  add('Test questions — '+end.test+' of '+r.testCount+' correct')
+  if(end.test===0&&r.testCount)add('No exact matches. Open “See test answers” to check the wording.')
+  add('Poems · correct next characters, from start to finish — '+['if.txt','gunga_din.txt'].map((key,j)=>(j?'Gunga Din ':'If— ')+pct(start[key])+' → '+pct(end[key])).join(' · '))
+  if(r.overlap)add(r.overlap+' test questions also appeared in training.')
+  notes.push(panel)
+  for(const row of r.rows){
+   rows.push([tag,row.step,fraction(row.train,r.trainCount),fraction(row.test,r.testCount),pct(row['if.txt']),pct(row['gunga_din.txt']),r.history.find(([s])=>s===row.step)?.[1].toFixed(4)??'—'])
+   steps.unshift([keys[i]+'/'+row.step,tag+' · step '+row.step+' · '+r.name])
+  }
+ })
+ $('summary').replaceChildren(...notes)
+ table('scores',['Run','Step','Training','Tests','If—','Gunga Din','Loss'],rows)
+ menu('step',steps,keys[0]+'/'+reports[0].rows.at(-1).step)
+ answers().catch(error)
+}
+async function answers(){
+ const id=++detailID
+ const [key,step]=$('step').value.split('/')
+ const report=await api({action:'detail',key})
+ if(id!==detailID)return
+ const rows=report.rows.find(r=>r.step===Number(step)).answers
+ table('answers',['Question','Expected','Generated','Match'],rows.map(r=>[r.question,r.expected,r.answer||'(empty)',r.correct?'Yes':'No']))
+}
+function reportOptions(){
+ return Object.entries(data.reports).map(([key,r])=>[key,r.name+' · '+new Date(r.date).toLocaleString()+' · '+r.run])
+}
+function runOptions(){
+ return Object.entries(data.runs).reverse().map(([key,r])=>[key,r.name+' · '+key])
+}
+function manage(){
+ const kind=$('kind').value
+ const items=kind==='run'?runOptions():kind==='report'?reportOptions():data.poems.map(k=>[k,k])
+ menu('item',[['','Select an item…'],...items],'')
+ $('remove').disabled=true
+ menu('bin',data.trash.map((t,i)=>[String(i),t.kind+' · '+t.name+' · '+t.key]))
+ $('restore').disabled=!data.trash.length
+}
+let downloadRequested=false
+function pdfStatus(job){
+ const exporting=job.run==='pdf'
+ $('pdf').disabled=job.running
+ $('download').hidden=!job.pdfReady||(exporting&&job.running)
+ $('pdfStatus').textContent=exporting&&job.failed?'Export failed. Check report_pdf.log. Any previous PDF is unchanged.':
+  exporting&&job.running?job.pdfMessage+' You can leave this tab open.':
+  job.pdfReady?'Latest PDF · '+job.pdfMessage:'The first export may take several minutes.'
+ if(downloadRequested&&!job.running){
+  downloadRequested=false
+  if(exporting&&!job.failed&&job.pdfReady)$('download').click()
+ }
+}
+$('pdf').onclick=async()=>{
+ $('pdf').disabled=true
+ try{
+  const job=await api({action:'pdf'})
+  downloadRequested=true
+  pdfStatus(job)
+  poll(job)
+ }catch(e){$('pdfStatus').textContent=e.message;$('pdf').disabled=false}
+}
+async function refresh(completed=false){
+ data=await api()
+ pdfStatus(data.job)
+ menu('run',runOptions(),$('run').value||location.hash.slice(1))
+ const options=reportOptions()
+ const requested=options.find(([key])=>data.reports[key].run===location.hash.slice(1))
+ menu('first',options,completed?'':initial&&requested?requested[0]:$('first').value)
+ menu('second',[['','No comparison'],...options])
+ if(initial&&options.length){
+  const first=data.reports[$('first').value]
+  const other=options.find(([key])=>{
+   const r=data.reports[key]
+   return r.rate!==first.rate&&r.parent===first.parent&&r.trainVersion===first.trainVersion&&r.testVersion===first.testVersion
+  })
+  if(other)$('second').value=other[0]
+ }
+ compare();manage()
+ if(initial&&location.hash==='#manage')$('manage').scrollIntoView()
+ initial=false
+ $('build').disabled=data.job.running||!$('run').value
+ clearTimeout(timer)
+ if(data.job.running)poll(data.job)
+ else $('message').textContent=data.job.run==='pdf'?options.length+' saved experiment reports.':data.job.failed?'Evaluation failed. Check the server log.':completed?'Evaluation complete. Report saved.':options.length+' saved experiment reports.'
+}
+function poll(job){
+ clearTimeout(timer)
+ if(job)pdfStatus(job)
+ $('pdf').disabled=true
+ $('build').disabled=true
+ $('message').textContent=job?.run==='pdf'?'Building the PDF…':'Evaluating checkpoints… You may leave this tab open or return later.'
+ timer=setTimeout(async()=>{
+  try{const job=await api(null,'/experiment-status');if(job.running)poll(job);else await refresh(!job.failed)}catch(e){error(e)}
+ },2000)
+}
+async function move(restore){
+ const item=restore?data.trash[Number($('bin').value)]:{key:$('item').value,kind:$('kind').value}
+ if(!restore&&!confirm('Move '+$('item').selectedOptions[0].text+' to Trash?'+(item.kind==='run'?' This includes every checkpoint in this run.':'')))return
+ await api({action:restore?'restore':'trash',kind:item.kind,key:item.key})
+ await refresh()
+ $('message').textContent=restore?'Restored. Refresh other open lab tabs.':'Moved to Trash. Refresh other open lab tabs.'
+}
+$('remove').onclick=()=>move(false).catch(error)
+$('restore').onclick=()=>move(true).catch(error)
+$('kind').onchange=manage
+$('item').onchange=()=>$('remove').disabled=!$('item').value
+$('first').onchange=$('second').onchange=compare
+$('step').onchange=()=>answers().catch(error)
+$('build').onclick=async()=>{
+ $('build').disabled=true
+ try{await api({action:'evaluate',key:$('run').value});poll()}catch(e){error(e);$('build').disabled=false}
+}
+$('refresh').onclick=()=>refresh().catch(error)
+refresh().catch(error)
+</script></html>

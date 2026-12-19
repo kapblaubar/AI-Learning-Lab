@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Training Lab · Kipling</title>
+<title>Train a model · AI Learning Lab</title>
 <style>
 body{max-width:900px;margin:5vh auto;padding:0 5%;background:#f8f5ec;color:#183d37;font:16px/1.5 system-ui}
 h1,h2{font:normal 42px Georgia;margin:16px 0}h2{font-size:28px}
@@ -20,51 +20,144 @@ nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 progress{width:100%;accent-color:#165649;height:18px}
 #stats,#info,#error{white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #error{color:#923f17}canvas{width:100%;height:180px;background:#fffef9}
+[hidden]{display:none!important}
+#route{margin:22px 0;background:#fffef9;border:1px solid #c8d6cc;border-radius:18px;overflow:hidden}
+#routeTop{padding:22px 26px;background:#123f38;color:#fffef9}
+#lineName{color:#b7e6cc;font:bold 12px system-ui;letter-spacing:1.6px}
+#where{margin:5px 0;font-size:33px}
+#progressText{color:#e1efe7}
+#stops{display:grid;grid-template-columns:repeat(4,1fr);padding:25px 8px 18px}
+#stops button{position:relative;display:flex;align-items:center;flex-direction:column;border:0;background:none;padding:5px 0;gap:3px;font-size:15px;line-height:1.3}
+#stops button:before,#stops button:after{content:'';position:absolute;background:#c7d6d0;top:22px;height:6px;width:50%}
+#stops button:before{left:0}
+#stops button:after{right:0}
+#stops button:first-child:before,#stops button:last-child:after{display:none}
+#stops .linked:after,#stops .linked+button:before{background:#176854}
+.dot{display:grid;place-items:center;box-sizing:border-box;width:40px;height:40px;border:3px solid #9db6ad;border-radius:50%;background:#fffef9;z-index:1;font-weight:bold;margin-bottom:10px}
+.done .dot{background:#176854;color:white;border-color:#176854}
+.selected .dot{box-shadow:0 0 0 3px #fffef9,0 0 0 7px #e5aa4a}
+#stops .selected strong,#stops button:hover strong{text-decoration:underline;text-underline-offset:4px}
+#stops span:last-child{font-size:13px;color:#50665e;margin-top:3px}
+#stops .selected span:last-child{color:#844009;font-weight:bold}
+#station{background:#e6efe9;padding:18px 24px}
+#station nav,#actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+#station nav{justify-content:space-between}
+#actions button{background:#165649;color:white;padding:12px 18px}
+#station p{margin:10px 0}
+#station .hint{font-size:14px;color:#425b51}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+@media(max-width:600px){
+ #stops{grid-template-columns:1fr;gap:0;padding:8px 18px}
+ #stops button{flex-direction:row;text-align:left;gap:12px;padding:9px 0}
+ #stops span:last-child{margin-left:auto;white-space:nowrap}
+ #stops button:before,#stops button:after{left:15px;width:4px;height:50%;top:0}
+ #stops button:after{top:50%}
+ .dot{margin:0;width:34px;height:34px;flex-shrink:0}
+ #station{padding:14px}#viewing{order:-1;width:100%}
+}
+#route{overflow:visible}
+#routeTop{border-radius:17px 17px 0 0}
+#stops{background:#fffef9;position:sticky;top:0;z-index:2;border-bottom:1px solid #cfdbd5}
+#station{border-radius:0 0 17px 17px}
+#station #plan{background:#fffef9;padding:12px;border-radius:8px}
+#station #reset{display:none}
+#station #advanced{margin-bottom:6px}
+#station #start{font-weight:bold;padding:12px 20px}
+#actions:empty{display:none}
+#actions{margin-top:14px}
+#customSwitch{background:transparent;border:0;text-decoration:underline;padding:6px 0}
+#stops button:focus-visible{outline:3px solid #ae6412}
+@media(max-width:600px),(max-height:620px){#stops{position:static}}
+#factEditor{background:#fffef9;border-radius:10px;padding:4px 15px;margin:14px 0}
+#factList{width:100%;box-sizing:border-box;height:42vh;min-height:220px;resize:vertical;padding:14px;font:15px/1.55 monospace;color:inherit;background:white;border:1px solid #9eb7ab;border-radius:8px;margin-bottom:10px}
+#factMessage{display:block;color:#7c3c0a;margin:8px 0}
+#saveFacts{background:#165649;color:white}
+#runProgress{margin-top:13px;padding-top:12px;border-top:1px solid #47736a;font-variant-numeric:tabular-nums;--fill:#80e0af}
+#runProgress.waiting{--fill:#f5c26a}
+.runHeading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#percent{font-size:23px;color:var(--fill)}
+#bar{display:block;appearance:none;height:12px;margin:6px 0 10px;background:#446c63;border:0;border-radius:12px;overflow:hidden}
+#bar::-webkit-progress-bar{background:#446c63}
+#bar::-webkit-progress-value{background:var(--fill)}
+#bar::-moz-progress-bar{background:var(--fill)}
+#timing{color:#d3eadf;font-size:15px;margin-top:3px}
+#runActions{margin-top:13px}
+#runActions button{color:#123f38;padding:6px 14px}
+#offline{color:#ffe0a2;font-weight:bold}
 </style>
 <header><a href="/" target="_blank" rel="noopener">Playground ↗</a><small>AI LEARNING LAB</small></header>
-<h1>Training Lab</h1><a href="/evaluation" target="_blank" rel="noopener">Model Evaluation ↗</a>
-<p>Choose a starting point and give your experiment a name. Each run saves its own checkpoints. Your original model stays available.</p>
+<h1>Train a model</h1><a href="/evaluation" target="_blank" rel="noopener">Test poems ↗</a> <a style="color:inherit" href="/knowledge" target="_blank" rel="noopener">Questions & answers ↗</a> <a style="color:inherit" href="/experiments" target="_blank" rel="noopener">Results ↗</a>
+<section id="route" aria-label="Lesson progress">
+<div id="routeTop"><div id="lineName">LESSON PROGRESS</div>
+<h2 id="where" aria-live="polite">Loading lessons…</h2><div id="progressText"></div>
+<div id="runProgress" hidden>
+<div class="runHeading"><strong id="state" role="status"></strong><strong id="percent"></strong></div>
+<progress id="bar" value="0" max="1" aria-label="Training progress for this run"></progress>
+<div id="counts"></div><div id="timing"></div>
+<nav id="runActions" hidden><button id="pause" disabled>Pause</button><button id="stop" disabled>Stop and save</button></nav>
+</div>
+<div id="offline" role="alert" hidden>Live status unavailable. Retrying…</div></div>
+<div id="stops" role="group" aria-label="Select a lesson"></div>
+<div id="station">
+<nav aria-label="Browse lessons"><button id="back">← Back</button><strong id="viewing"></strong><button id="forward">Next →</button></nav>
+<p id="about"></p>
+<details id="factEditor" hidden>
+<summary id="factSummary">View &amp; edit facts</summary>
+<p>One statement per line. Press Enter to add another. Saving updates <code>knowledge/facts.txt</code>.</p>
+<fieldset id="factControls">
+<textarea id="factList" aria-label="Facts" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+<nav><button id="saveFacts">Save facts</button><button id="undoFacts">Undo unsaved edits</button></nav>
+<output id="factMessage" role="status"></output>
+</fieldset>
+</details>
+<div id="inlineSetup"></div>
+<div id="actions"></div>
+</div></section>
+<button id="customSwitch" hidden>Custom training settings</button>
+<div id="setup" hidden>
 <form id="form">
 <fieldset id="controls" disabled>
-<button type="button" id="reset">Restore original If— settings</button>
-<p><label>Starting point<select id="mode" required>
+
+<div id="manual"><p><label>Starting point<select id="mode" required>
 <option value="">Choose how to start</option>
 <option value="continue">Continue a saved model</option>
-<option value="fresh">New model from scratch</option>
+<option value="fresh">New model</option>
 </select></label></p>
+<p id="versionRow"><label>Model version<select id="version"><option value="0.2">Version 0.2 · Larger, slower</option><option value="0.1">Version 0.1 · Original</option></select></label></p>
 <div id="pick" hidden><div class="grid">
 <label>Saved model<select id="source"></select></label>
 <label>Checkpoint<select id="parent"></select></label>
 </div></div>
-<p><label>New run name<input id="name" maxlength="64"><em>Optional. Leave blank to use the training material’s name.</em></label></p>
 <div id="notice"></div>
 <h2>Training material</h2>
-<div id="texts"></div>
-<p>Add ASCII .txt files to the project’s data folder and refresh to include other works. Selected texts are joined in the order shown.</p>
+<label>Lesson<select id="lesson"></select></label>
+<p id="description"></p>
+<div id="texts"></div></div>
+<details id="advanced"><summary>Training settings</summary>
+<button type="button" id="reset">Restore original If— settings</button>
+<p><label>New run name<input id="name" maxlength="64"></label></p>
 <div class="grid">
 <label>Steps to run<input type="number" id="steps" min="1" max="20000" required><em>Each step updates the weights once.</em></label>
 <label>Learning rate<input type="number" id="rate" min=".000001" max=".1" step="any" required><em>Controls the size of AdamW’s updates.</em></label>
-<label>Batch size<input type="number" id="batch" min="1" max="32" required><em>Number of 128-character passages per step.</em></label>
+<label>Batch size<input type="number" id="batch" min="1" max="32" required><em>Passages or questions per step.</em></label>
 <label>Save every N steps<input type="number" id="interval" min="1" max="20000" required><em>Also saves the start, finish and step 100 on fresh runs.</em></label>
 </div>
-<p id="plan" style="white-space:pre-line;background:#e3eee4;padding:14px;font-weight:600"></p>
+</details><p id="plan" style="white-space:pre-line;font-weight:600"></p>
 <button id="start">Start training</button>
 </fieldset>
-</form>
+</form></div>
 <p id="error" role="alert"></p>
 <section>
-<h2 id="state">Idle</h2>
-<nav><button id="pause" disabled>Pause</button><button id="stop" disabled>Stop and save</button></nav>
-<div id="info"></div>
-<progress id="bar" value="0" max="1"></progress>
+<details id="metrics"><summary>Training details and saved steps</summary><div id="info"></div>
+
 <p id="stats"></p>
 <h2>Batch loss</h2>
 <p>Lower loss means the model gave more probability to the correct next characters in that batch. Different passages can make the line fluctuate.</p>
 <canvas width="900" height="180" id="plot" aria-label="Loss by training step"></canvas>
 <h2>Saved checkpoints</h2>
 <p id="saved">No run selected.</p>
-<p>View saved scores in <a href="/evaluation" target="_blank" rel="noopener">Model Evaluation ↗</a>. Switch to the playground tab and select the run and step. You can close this training tab while the server stays open.</p>
-</section>
+<p>View saved scores in <a href="/evaluation" target="_blank" rel="noopener">Test poems ↗</a>. Switch to the playground tab and select the run and step. You can close this training tab while the server stays open.</p>
+</details></section>
 <script>
 if(location.hash==='#evaluation')location.replace('/evaluation')
 const $=id=>document.getElementById(id)
@@ -82,10 +175,17 @@ function chooseRun(file=''){
  plan()
 }
 function settings(){
- const options={name:$('name').value.trim(),parent:$('mode').value==='continue'?$('parent').value:'',texts:Array.from(document.querySelectorAll('#texts input:checked'),b=>b.value)}
+ const options={lesson:$('lesson').value,name:$('name').value.trim(),parent:$('mode').value==='continue'?$('parent').value:'',texts:Array.from(document.querySelectorAll('#texts input:checked'),b=>b.value)}
+ if(!options.parent)options.version=$('version').value
  fields.forEach(k=>options[k]=Number($(k).value))
  return options
 }
+const descriptions={
+  english:'Practice simple sentences, colors, objects and grammar.',
+  facts:'Add facts about people, animals and places. Keep practicing English.',
+  reading:'Read four short stories, If— and Gunga Din alongside earlier lessons.',
+  answers:'Use your saved questions and the extra lesson 4 questions. Every fifth step reviews reading. Results include the extra test questions.',
+ }
 function plan(){
  const o=settings()
  const cont=$('mode').value==='continue'
@@ -94,16 +194,22 @@ function plan(){
  $('source').required=$('parent').required=cont
  const step=o.parent?parseInt(o.parent.split('/')[1]):0
  const source=catalog.runs[o.parent.split('/')[0]]
- const material=o.texts.map(n=>catalog.titles[n]||n).join(' + ')
- $('name').placeholder=material||'Name this experiment'
- $('notice').textContent=fresh?'Fresh weights · seed 42. No earlier learning carries over.':source?
-  'Loading '+source.name+' at step '+step+'. '+(o.parent.startsWith('20261217-133441/')?'Optimizer and sampling restart.':'Optimizer and sampling state carry over.'):'Choose how to start before training.'
+ $('versionRow').hidden=cont
+ $('texts').hidden=!!o.lesson
+ const material=catalog.lessons[o.lesson]||o.texts.map(n=>catalog.titles[n]||n).join(' + ')
+ $('description').textContent=descriptions[o.lesson]||'Choose one or more poems.'
+ $('notice').textContent=source?'Version '+source.version+' · Your saved model stays available.':''
  $('plan').textContent=(!cont&&!fresh||cont&&!source)?'Select a starting point.':
-  (source?'Continue '+source.name:'Start from scratch')+' · Train on '+(material||'no text selected')+'\nStep '+step+' → '+(step+o.steps)+' · '+(o.steps*o.batch*128).toLocaleString()+' next-character examples'
+  (source?'Continue from step '+step:'Start Version '+o.version)+' · '+(material||'Select a poem')+' · '+o.steps+' steps'
+ if(!custom&&material&&(source||fresh)){
+  const from=source?(catalog.lessons[source.lesson]||source.name)+' · Step '+step.toLocaleString():'New model · Version '+o.version
+  $('plan').textContent='Starting from '+from+' → Step '+(step+o.steps).toLocaleString()
+ }
  $('start').disabled=(!fresh&&!source)||!material
- $('start').textContent=source?'Continue from step '+step:fresh?'Train from scratch':'Start training'
 }
 function apply(o){
+ $('version').value=o.version||'0.1'
+ $('lesson').value=o.lesson||''
  $('name').value=o.name||''
  $('mode').value=o.parent?'continue':'fresh'
  $('source').value=o.parent.split('/')[0]
@@ -111,14 +217,51 @@ function apply(o){
  document.querySelectorAll('#texts input').forEach(b=>b.checked=o.texts.includes(b.value))
  chooseRun(o.parent)
 }
+let factSource, savingFacts=false
+function factsDirty(){
+ return factSource&&$('factList').value!==factSource.text
+}
+function factNotice(message){
+ const count=' ('+$('factList').value.split('\n').filter(line=>line.trim()).length+')'
+ $('factSummary').textContent='View & edit facts'+count+(factsDirty()?' · Unsaved changes':'')
+ $('factMessage').textContent=message||(factsDirty()?'Save or undo your edits before training.':'')
+}
+function renderFacts(data){
+ factSource=data
+ $('factList').value=data.text
+ factNotice()
+}
+$('factList').oninput=()=>factNotice()
+$('undoFacts').onclick=()=>renderFacts(factSource)
+$('saveFacts').onclick=async()=>{
+ savingFacts=true
+ $('factControls').disabled=true
+ try{
+  const r=await fetch('/facts',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({version:factSource.version,text:$('factList').value})})
+  const data=await r.json()
+  if(!r.ok)throw Error(data.error)
+  renderFacts(data)
+  factNotice('Facts saved for future training.')
+ }catch(e){factNotice(e.message)}
+ finally{savingFacts=false;$('factControls').disabled=false}
+}
+window.addEventListener('beforeunload',e=>{
+ if(factsDirty()){e.preventDefault();e.returnValue=''}
+})
+
 async function load(){
  const data=await (await fetch('/settings')).json()
+ if(data.facts&&!factsDirty())renderFacts(data.facts)
  catalog=data
  base=data.base
  const old=$('source').value, file=$('parent').value
  $('source').replaceChildren(new Option('Choose a saved model',''))
  for(const [id,run] of Object.entries(data.runs).reverse())$('source').add(new Option(run.name,id))
  if(!ready){
+  if(!data.lessons)throw Error('Restart the lab server to load lessons.')
+  for(const [id,title] of Object.entries(data.lessons))$('lesson').add(new Option(title,id))
+  $('lesson').add(new Option('Choose poems only',''))
   for(const file of data.texts){
    const b=document.createElement('input'),label=document.createElement('label')
    b.type='checkbox';b.value=file
@@ -127,21 +270,32 @@ async function load(){
   }
   const requested=new URLSearchParams(location.hash.slice(1)).get('parent')
   if(data.models.includes(requested)){
+   custom=true
    const run=data.runs[requested.split('/')[0]]
-   apply({...base,parent:requested,texts:run.texts})
+   apply({...base,parent:requested,lesson:run.lesson,texts:run.texts,version:run.version,...defaults(run.version)})
   }else{
-   apply(base)
+   apply({...base,version:'0.2',lesson:'english',...defaults('0.2')})
    $('mode').value=''
    plan()
    if(requested)$('error').textContent='That checkpoint is unavailable. Choose another starting point.'
   }
   ready=true
+  displayMode()
  }else{
   $('source').value=old
   chooseRun(file)
  }
 }
-$('source').onchange=()=>chooseRun()
+function defaults(version){
+ return version==='0.2'?{steps:5000,rate:0.0005,batch:32,interval:1000}:Object.fromEntries(fields.map(k=>[k,base[k]]))
+}
+function preset(){
+ const version=$('mode').value==='continue'?catalog.runs[$('source').value]?.version:$('version').value
+ fields.forEach(k=>$(k).value=defaults(version)[k])
+ plan()
+}
+$('mode').onchange=$('version').onchange=preset
+$('source').onchange=()=>{chooseRun();preset()}
 function chart(points){
  const ctx=$('plot').getContext('2d')
  ctx.clearRect(0,0,900,180)
@@ -154,25 +308,214 @@ function chart(points){
  for(const [step,loss] of points)ctx.lineTo(52+830*(step-first)/Math.max(1,last-first),150-138*loss/max)
  ctx.stroke()
 }
+// Follow only the checkpoints used by this branch, including earlier saves.
+function routeState(s,active){
+ const ids=Object.keys(catalog.lessons)
+ const live=s.settings?.lesson
+ const recent=Object.keys(catalog.runs).reverse().find(k=>catalog.runs[k].lesson)
+ const key=live?s.run:recent
+ const run=live?s.settings:catalog.runs[key]
+ const saved=catalog.models.filter(f=>f.startsWith(key+'/')).at(-1)
+ const records={}
+ let file=saved
+ while(file){
+  const [id,name]=file.split('/'),item=catalog.runs[id]
+  if(!item)break
+  if(item.lesson&&!records[item.lesson]){
+   const step=parseInt(name)
+   records[item.lesson]={file,step,complete:item.finished===step,target:item.target}
+  }
+  file=item.parent
+ }
+ const here=ids.indexOf(run?.lesson)
+ if(live){
+  const step=s.saved?.at(-1)
+  records[live]={complete:s.status==='Complete',step,target:s.target,
+   file:step==null?null:s.run+'/'+String(step).padStart(4,'0')+'.pt'}
+ }
+ const finished=!!records[ids[here]]?.complete
+ return {ids,records,here,finished,version:run?.version||'0.2',active,key}
+}
+let viewing,routeKey='',custom=false
+function displayMode(){
+ $('route').hidden=custom
+ $('setup').hidden=!custom
+ $('manual').hidden=!custom
+ $('customSwitch').textContent=custom?'← Back to lesson map':'Custom training · choose a different model or lesson'
+ if(custom){
+  $('setup').append($('form'))
+  $('form').hidden=false
+  $('start').textContent='Start training'
+  plan()
+ }
+}
+$('customSwitch').onclick=()=>{
+ custom=!custom
+ routeKey=''
+ displayMode()
+ if(!custom)drawRoute(current,false)
+}
+function drawRoute(s,active){
+ const {ids,records,here,finished,version,key}=routeState(s,active)
+ const labels=Object.values(catalog.lessons).map(t=>t.replace(/^\d+\. /,''))
+ const signature=[key,here,s.status,finished].join('/')
+ const live=active&&!!s.settings.lesson
+ const currentName=labels[here]
+ const status=finished?'Complete':live?s.status:s.status==='Failed'&&s.settings?.lesson?'Failed':'Incomplete'
+ const next=here<0?0:finished?here+1:here
+ const fmt=n=>n?.toLocaleString()||'0'
+
+ $('lineName').textContent='VERSION '+version+'   /   '+ids.filter(id=>records[id]?.complete).length+' OF '+ids.length+' LESSONS COMPLETE'
+ $('progressText').textContent=live&&s.target?'Step '+fmt(s.step)+' of '+fmt(s.target):
+  active?(live?currentName+' · '+status:'Another training run is active.'):here<0?'Start with English.':
+  'Last save · '+currentName+' · Step '+fmt(records[ids[here]]?.step)
+ if(custom)return
+ if(signature!==routeKey){
+  viewing=Math.max(0,here)
+  routeKey=signature
+ }else if($('stops').childElementCount)return
+ function show(i){
+  viewing=i
+  if(current.status)showProgress(current,locked)
+  $('form').hidden=true
+  $('manual').hidden=true
+  $('advanced').open=false
+  $('inlineSetup').append($('form'))
+  const selectedStatus=i===here?status:records[ids[i]]?.complete?'Complete':records[ids[i]]?'Partial':i===next?'Ready':'Not started'
+  $('where').textContent=labels[i]+' · '+selectedStatus
+  $('stops').replaceChildren()
+  ids.forEach((id,j)=>{
+   const button=document.createElement('button')
+   button.type='button'
+   const done=records[id]?.complete
+   button.className=(done?'done ':'')+(j===here?'here ':'')+(j===i?'selected ':'')+(done&&records[ids[j+1]]?'linked':'')
+   if(j===i)button.setAttribute('aria-current','step')
+   button.setAttribute('aria-pressed',j===i)
+   const dot=document.createElement('span'),title=document.createElement('strong'),note=document.createElement('span')
+   dot.className='dot'
+   dot.textContent=done?'✓':j+1
+   title.textContent=labels[j]
+   note.textContent=done?'Complete':j===here?status:j===next?'Next':records[id]?'Partial':'Later'
+   button.append(dot,title,note)
+   button.onclick=()=>{show(j);$('stops').children[j].focus({preventScroll:true})}
+   $('stops').append(button)
+  })
+  $('back').disabled=i===0
+  $('forward').disabled=i===ids.length-1
+  $('back').onclick=()=>show(i-1)
+  $('forward').onclick=()=>show(i+1)
+  const record=records[ids[i]]
+  $('viewing').textContent='Lesson '+(i+1)+' of '+ids.length
+  $('factEditor').hidden=ids[i]!=='facts'||!factSource
+  $('about').textContent=descriptions[ids[i]]
+  $('actions').replaceChildren()
+  function action(label,handler){
+   const button=document.createElement('button')
+   button.type='button'
+   button.textContent=label
+   button.onclick=handler
+   $('actions').append(button)
+  }
+  function prepare(parent,remaining){
+   if(parent&&!catalog.models.includes(parent)){
+    $('about').textContent+=' Refresh to load the latest saved model.'
+    return
+   }
+   const options={...base,...defaults(version),version,parent,lesson:ids[i]}
+   if(remaining>0)options.steps=remaining
+   apply(options)
+   $('form').hidden=false
+   $('start').textContent='Start training · '+labels[i]
+  }
+  if(!active){
+   if(i===here&&finished&&next<ids.length)action('Continue to '+labels[next]+' →',()=>show(next))
+   else if(i===next&&here!==i)prepare(records[ids[here]]?.file||'')
+   else if(i===here&&!finished&&record?.file)prepare(record.file,record.target-record.step)
+   else if(!record&&i>next){
+    $('about').textContent+=' Finish '+labels[next]+' first.'
+    action('Go to '+labels[next]+' →',()=>show(next))
+   }
+   if(record?.file&&i!==here)action('Train '+labels[i]+' again',()=>{
+    prepare(record.file)
+    $('actions').firstChild.remove()
+   })
+  }
+  if(record?.file){
+   const link=document.createElement('a')
+   link.href='/experiments#'+record.file.split('/')[0]
+   link.textContent='View results for '+labels[i]
+   $('actions').append(link)
+  }
+ }
+ show(viewing)
+}
+
+function duration(seconds){
+ const n=Math.round(seconds)
+ if(n<60)return n+' sec'
+ const minutes=Math.floor(n/60)
+ return (minutes>=60?Math.floor(minutes/60)+' hr ':'')+(minutes%60)+' min '+(n%60)+' sec'
+}
+function showProgress(s,active){
+ const done=s.step-s.initial,total=s.target-s.initial
+ const known=total>0&&Number.isFinite(done)
+ const saved=s.saved?.at(-1)
+ const fmt=n=>n.toLocaleString()
+ const label=catalog.lessons[s.settings?.lesson]||s.settings?.name||'Training'
+ const phase={Starting:'Preparing model',Running:'Training',Paused:'Paused',Evaluating:'Scoring poems',Stopped:'Stopped',Complete:'Complete',Failed:'Training failed'}[s.status]
+ const sameLesson=s.settings?.lesson&&Object.keys(catalog.lessons)[viewing]===s.settings.lesson
+ $('runProgress').hidden=!s.run||(!active&&s.settings?.lesson&&!sameLesson)
+ $('progressText').hidden=active||!!sameLesson
+ $('runActions').hidden=!active||s.status==='Evaluating'
+ if(!s.run)return
+ const heading=sameLesson&&['Complete','Running'].includes(s.status)?'Training progress':label+' · '+phase
+ if($('state').textContent!==heading)$('state').textContent=heading
+ $('bar').hidden=$('percent').hidden=!known
+ if(known){
+  $('bar').value=done/total
+  $('percent').textContent=Math.floor(100*done/total)+'%'
+  $('counts').textContent=fmt(done)+' of '+fmt(total)+' steps this run · Model step '+fmt(s.step)+' of '+fmt(s.target)
+ }else $('counts').textContent=''
+ const info=[]
+ if(s.status==='Running'){
+  const left=done&&s.elapsed?(total-done)*s.elapsed/done:null
+  info.push(left===null?'Estimating time remaining…':left<60?'Under a minute left':'About '+Math.ceil(left/60)+' min left')
+ }else if(s.status==='Evaluating'){
+  info.push(s.step===s.target?'Training finished. Checking the saved model.':'Training stopped. Checking the saved model.')
+ }else if(s.status==='Paused')info.push('Select Resume to continue.')
+ else if(s.status==='Failed')info.push('See the error below.')
+ if(Number.isFinite(s.elapsed))info.push('Training time '+duration(s.elapsed))
+ if(saved!=null)info.push('Saved at step '+fmt(saved))
+ $('timing').textContent=info.join(' · ')
+ $('runProgress').classList.toggle('waiting',['Paused','Stopped','Evaluating','Failed'].includes(s.status))
+}
+
 function update(s){
  const active=['Starting','Running','Paused','Evaluating'].includes(s.status)
- if(active&&!locked)apply(s.settings)
+ if(active&&!locked){
+  custom=false
+  displayMode()
+  apply(s.settings)
+ }
+ $('customSwitch').hidden=active
+ $('route').hidden=custom
+ $('setup').hidden=!custom
+ if(active&&s.settings.answer_only&&!s.settings.lesson)$('plan').textContent='Questions & answers · Training on answers only'
+ drawRoute(s,active)
+
  if(locked&&!active){
-  $('mode').value=''
-  $('name').value=''
-  plan()
-  load()
+  load().then(()=>{routeKey=''})
  }
  current=s;locked=active
  $('controls').disabled=active
- $('state').textContent=s.status
+ $('metrics').hidden=!s.run
+ showProgress(s,active)
  $('pause').disabled=!['Paused','Running'].includes(s.status)
  $('pause').textContent=s.status==='Paused'?'Resume':'Pause'
  $('stop').disabled=!active||s.status==='Evaluating'
  $('info').textContent=s.run?(s.settings.name||s.run)+' · '+s.settings.texts.join(', ')+'\n'+(s.mode||''):''
  if(s.error)$('error').textContent=s.error
  const done=s.step-s.initial
- $('bar').value=s.target?done/(s.target-s.initial):0
  $('stats').textContent=s.target?'Step '+s.step+' / '+s.target+' · Loss '+(s.loss===null?'—':s.loss.toFixed(5))+
  '\nActive '+s.elapsed.toFixed(1)+' s · '+(done/s.elapsed).toFixed(1)+' steps/s · Remaining '+(done&&active?Math.ceil((s.target-s.step)*s.elapsed/done)+' s':'—')+
  '\nWorker PID '+s.pid+' · Average CPU '+s.cpu.toFixed(1)+'% · Private RAM '+(s.memory===null?'Unavailable':s.memory.toFixed(1)+' MiB'):''
@@ -184,17 +527,32 @@ async function request(action){
  busy=true
  try{
   if(!ready)await load()
-  const r=action?await fetch('/training',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,run:current.run,options:settings()})}):await fetch('/status')
+  if(action==='start'&&(factsDirty()||savingFacts)){
+   throw Error('Open Facts on the lesson map and save or undo your changes before starting.')
+  }
+  const r=action?await fetch('/training',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,run:current.run,options:settings(),factsVersion:factSource?.version})}):await fetch('/status')
   const s=await r.json()
   if(!r.ok)throw Error(s.error)
   if(action)$('error').textContent=''
+  $('offline').hidden=true
   update(s)
- }catch(e){$('error').textContent=e.message}
+ }catch(e){
+  if(action)$('error').textContent=e.message
+  else $('offline').hidden=false
+ }
  finally{busy=false}
 }
 $('reset').onclick=()=>apply(base)
+$('form').addEventListener('invalid',()=>{$('advanced').open=true},true)
 $('form').oninput=plan
-$('form').onsubmit=e=>{e.preventDefault();request('start')}
+$('form').onsubmit=e=>{e.preventDefault();if(!$('form').hidden&&!locked){
+ if(!custom&&!$('factEditor').hidden&&factsDirty()){
+  $('factEditor').open=true
+  $('saveFacts').focus()
+  return
+ }
+ request('start')
+}}
 $('pause').onclick=()=>request(current.status==='Paused'?'resume':'pause')
 $('stop').onclick=()=>request('stop')
 

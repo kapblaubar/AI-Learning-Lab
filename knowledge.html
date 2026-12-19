@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questions & answers · AI Learning Lab</title>
+<style>
+body{margin:5vh auto;padding:0 4%;max-width:1080px;background:#f8f5ec;color:#183d37;font:16px/1.5 system-ui}
+h1,h2{font:normal 46px Georgia;margin:12px 0}h2{font-size:28px}
+nav,.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+nav{margin-bottom:32px}a{color:inherit}small{font-weight:bold;letter-spacing:2px;margin-right:auto}
+section{border-top:2px solid #165649;padding:14px 0;margin-top:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+article{min-width:0}
+textarea,select,input,button,.load{border:1px solid #a7bcb2;border-radius:7px;padding:10px;background:#fffef9;color:inherit;font:inherit;box-sizing:border-box;max-width:100%}
+textarea{width:100%;height:370px;resize:vertical;font:15px/1.6 monospace;padding:16px;margin:10px 0}
+button,.load{cursor:pointer}button.primary{background:#165649;color:white}button:disabled{opacity:.5;cursor:default}
+input[type=number]{width:110px}output{display:block;min-height:1.6em;margin:8px 0;color:#854213}
+table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{text-align:left;vertical-align:top;overflow-wrap:anywhere;padding:8px;border-bottom:1px solid #b7c9be}
+td:last-child{color:#984510}tr.match td:last-child{color:#165649;font-weight:bold}
+@media(max-width:760px){.grid{grid-template-columns:1fr}textarea{height:300px}nav small{width:100%}}
+</style>
+<nav><small>AI LEARNING LAB</small><a href="/" target="_blank">Playground ↗</a>
+<a href="/training" target="_blank">Train a model ↗</a><a href="/evaluation" target="_blank">Test poems ↗</a> <a style="color:inherit" href="/experiments" target="_blank" rel="noopener">Results ↗</a></nav>
+<h1>Questions & answers</h1>
+<p>Choose a saved model to test it now. To teach it new answers, edit the questions first.</p>
+<details><summary style="cursor:pointer;font-weight:bold">Edit training and test questions</summary>
+<p>Use two lines per example, like this. Keep each pair within 128 ASCII characters, including labels and the line break.</p>
+<pre>Q: Who was Mozart?
+A: A composer.</pre>
+<p>Save each list you change. Training uses only the first list. Use different questions in the second list to check what the model learned.</p>
+<div class="grid" id="editors"></div>
+<template id="editor">
+<article><h2></h2><div class="count"></div>
+<textarea spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+<div class="row"><button class="primary">Save</button><button>Check format</button><button>Load file</button><input type="file" accept=".txt,text/plain" hidden></div>
+<output></output></article>
+</template></details>
+<section>
+<h2>1. Choose a saved model</h2>
+<div class="row"><select id="model" aria-label="Saved model"></select><button id="refresh">Refresh list</button></div>
+
+<h2>2. Test answers</h2>
+<p id="testSource"></p>
+<p>Answers must match the saved wording, capitals and punctuation. Check the table for answers that mean the same thing.</p>
+<button class="primary" id="evaluate" disabled>Test answers</button>
+<output id="score"></output>
+<table hidden id="results"><thead><tr><th>Question</th><th>Expected</th><th>Model answer</th></tr></thead><tbody></tbody></table>
+</section>
+<section><h2>3. Train a new copy (optional)</h2>
+<p>Your selected model stays unchanged.</p><details id="settingsPanel"><summary>Training settings</summary>
+<div class="row">
+<label>Steps <input id="steps" type="number" min="1" max="20000" required value="2000"></label>
+<label>Learning rate <input id="rate" type="number" min="0.000001" max="0.1" step="any" required value="0.001"></label>
+</div></details><div class="row"><button class="primary" id="train" disabled>Train on saved questions</button>
+</div>
+<p>When training finishes here, the new copy is selected automatically. Click <b>Test answers</b> again to compare. <a href="/training" target="_blank">Pause or stop training ↗</a></p>
+<p id="preview"></p>
+<div id="last"></div>
+<output id="status"></output>
+</section>
+<section>
+<h2>Results</h2>
+<p>Save a report to compare answers and poem scores at each stage of training.</p>
+<div class="row"><a id="reportsLink" target="_blank" href="/experiments">Open Results ↗</a>
+<a href="/experiments#manage" target="_blank">Manage runs and reports ↗</a></div>
+</section><script>
+const $=id=>document.getElementById(id)
+const editors={}
+async function request(path,data){
+ const res=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'})
+ if(!res.ok){
+  const detail=await res.json().catch(()=>null)
+  throw Error(detail?.error||'Request failed ('+res.status+')')
+ }
+ const result=await res.json()
+ if(result.error && !result.status)throw Error(result.error)
+ return result
+}
+function editor(key,heading,info){
+ const part=$('editor').content.cloneNode(true)
+ const area=part.querySelector('textarea'),msg=part.querySelector('output'),count=part.querySelector('.count')
+ const [save,validate,load]=part.querySelectorAll('button'),file=part.querySelector('input')
+ part.querySelector('h2').textContent=heading
+ area.setAttribute('aria-label',heading)
+ area.value=info.text
+ const dirty=()=>area.value!==info.text
+ editors[key]={dirty,version:()=>info.version,stamp:()=>info.stamp}
+ area.oninput=()=>{
+  const n=(area.value.match(/^\s*Q:/gm)||[]).length
+  count.textContent=n.toLocaleString()+' questions · '+area.value.length.toLocaleString()+' characters / tokens'
+  msg.textContent=dirty()?'Unsaved changes':'Saved '+new Date(info.saved).toLocaleString()
+ }
+ area.oninput()
+ load.onclick=()=>file.click()
+ file.onchange=async()=>{
+  const selected=file.files[0]
+  if(selected && (!dirty()||confirm('Replace unsaved edits?'))){
+   area.value=await selected.text()
+   area.oninput()
+  }
+  file.value=''
+ }
+ async function submit(action){
+  save.disabled=validate.disabled=true
+  try{
+   const result=await request('/library',{key,action,version:info.version,text:area.value})
+   if(action==='save'){info=result.info;preview()}
+   area.oninput()
+   msg.textContent=result.count+' valid pairs · '+msg.textContent
+  }catch(e){msg.textContent=e.message}
+  finally{save.disabled=validate.disabled=false}
+ }
+ save.onclick=()=>submit('save')
+ validate.onclick=()=>submit('validate')
+ $('editors').append(part)
+}
+window.onbeforeunload=e=>{
+ if(Object.values(editors).some(x=>x.dirty())){e.preventDefault();e.returnValue=''}
+}
+let runs={}
+function preview(){
+ const selected=$('model').selectedOptions[0]
+ if(!selected)return
+ const [run,file]=selected.value.split('/')
+ $('testSource').textContent=runs[run].lesson==='answers'?'This uses the test questions saved with lesson 4, including 12 extra questions.':'This checks your saved test questions without saving a report.'
+ $('reportsLink').href='/experiments#'+run
+ const title=runs[run].base+' · step '+parseInt(file)+' · KL'+editors.training.stamp()+' · LR '+Number($('rate').value)
+ const copies=Object.values(runs).filter(r=>r.name===title||r.name.startsWith(title+' (')).length
+ $('preview').textContent=copies?'You already trained from this model with these questions and learning rate. Check Results before repeating.':''
+}
+$('model').onchange=preview
+$('rate').oninput=preview
+async function models(preferred){
+ const settings=await request('/settings')
+ runs=settings.runs
+ const list=$('model'),old=preferred||list.value||decodeURIComponent(location.hash.slice(1))
+ const trained=settings.models.filter(k=>settings.runs[k.split('/')[0]].texts.includes('Knowledge Lab'))
+ $('last').textContent=trained.length?'Last question training save '+new Date(settings.lastQA*1000).toLocaleString():'No model trained on questions yet.'
+ list.replaceChildren(...settings.models.slice().reverse().map(key=>{
+  const [run,file]=key.split('/')
+  return new Option(settings.runs[run].name+' · step '+parseInt(file),key)
+ }))
+ if(settings.models.includes(old))list.value=old
+ preview()
+}
+let busy=false,watch=''
+async function status(){
+ const s=await request('/status')
+ busy=['Starting','Running','Paused','Evaluating'].includes(s.status)
+ $('train').disabled=busy||!$('model').value
+ $('status').textContent=s.run?(runs[s.run]?.name||s.settings.name)+' · '+s.status+(s.step!=null?' · step '+s.step+' of '+s.target:'')+(s.error?' · '+s.error:''):'No training in progress.'
+ if(s.run===watch&&!busy){
+  watch=''
+  if(s.saved?.length)await models(s.run+'/'+String(s.saved.at(-1)).padStart(4,'0')+'.pt')
+ }
+}
+$('train').onclick=async()=>{
+ try{
+  const ed=editors.training
+  if(ed.dirty())throw Error('Save your training changes first.')
+  const steps=+$('steps').value,rate=+$('rate').value
+  if(!$("steps").validity.valid||!$("rate").validity.valid)$("settingsPanel").open=true
+  if(!$("steps").reportValidity()||!$('rate').reportValidity())return
+  $('train').disabled=true
+  const options={parent:$('model').value,steps,rate,batch:8,interval:Math.max(500,Math.ceil(steps/100))}
+  const s=await request('/training',{action:'teach',version:ed.version(),options})
+  watch=s.run
+  await status()
+ }catch(e){$('status').textContent=e.message;$('train').disabled=busy}
+}
+$('evaluate').onclick=async()=>{
+ const ed=editors.testing,checkpoint=$('model').value,version=ed.version()
+ const label=$('model').selectedOptions[0].text
+ const table=$('results'),body=table.tBodies[0]
+ $('evaluate').disabled=true
+ try{
+  if(ed.dirty())throw Error('Save your test changes first.')
+  body.replaceChildren()
+  table.hidden=false
+  let total=1,start=0,hits=0
+  $('score').textContent='Testing '+label+'…'
+  while(start<total){
+   const batch=await request('/library',{key:'testing',action:'evaluate',checkpoint,version,start})
+   total=batch.total
+   for(const item of batch.rows){
+    const row=body.insertRow()
+    if(item.correct){hits++;row.className='match'}
+    for(const v of [item.question,item.expected,item.answer||'(empty)'])row.insertCell().textContent=v
+    start++
+   }
+   $('score').textContent=hits+' of '+start+' answers matched exactly · '+(start===total?'Finished':'Testing '+total+' questions')+' · '+label
+  }
+ }catch(e){$('score').textContent=e.message}
+ finally{$('evaluate').disabled=false}
+}
+$('refresh').onclick=()=>models().catch(e=>$('status').textContent=e.message)
+async function init(){
+ const data=await request('/library')
+ editor('training','Training questions',data.training)
+ editor('testing','Test questions',data.testing)
+ await models()
+ await status()
+ $('evaluate').disabled=!$('model').value
+ setInterval(()=>{if(busy)status().catch(e=>$('status').textContent=e.message)},2500)
+}
+init().catch(e=>$('status').textContent=e.message)
+</script></html>

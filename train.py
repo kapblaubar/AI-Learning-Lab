@@ -2,11 +2,13 @@
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
 
+import lessons
 import torch
 from torch.nn.functional import cross_entropy
 from evaluate import evaluate
@@ -36,7 +38,17 @@ def run_catalog(files):
         meta = json.loads(path.read_text()) if path.exists() else {}
         texts = meta.get('texts', ['if.txt'] if key == '20261217-133441' else [])
         title = meta.get('name') or titles.get(key) or ' + '.join(map(text_title, texts)) or key
-        runs[key] = dict(name=title, texts=texts, parent=meta.get('parent', ''))
+        base = title
+        if meta.get('answer_only'):
+            # Older branches embedded every ancestor's step and version in the name.
+            match = re.search(r'(?: · step [0-9]+ · KL[0-9]{8}-[0-9]{6}(?: [(][0-9]+[)])?)+$', title)
+            if match:
+                base = title[:match.start()]
+                stamp = title.rsplit(' · KL', 1)[1].split()[0]
+                title = f"{base} · step {int(Path(meta['parent']).stem)} · KL{stamp}"
+            title += f" · LR {meta['rate']}"
+        version = meta.get('version', '0.1')
+        runs[key] = dict(version=version, lesson=meta.get('lesson', ''), name=title, base=base, texts=texts, parent=meta.get('parent', ''))
     # Disambiguate repeated names while keeping timestamps out of ordinary menus.
     seen = {}
     for run in runs.values():
@@ -60,12 +72,19 @@ def publish(path, data):
     tmp.replace(path)
 
 
-def prepare(options, root=ROOT / 'checkpoints'):
+def prepare(options, root=ROOT / 'checkpoints', *, qa=None):
     options = dict(options)
+    version = options.pop('version', None)
+    lesson = options.pop('lesson', '')
+    if lesson and (lesson not in lessons.TITLES or qa is not None):
+        raise ValueError('Choose one lesson')
+    tests = None
     name = options.setdefault('name', '')
     if not isinstance(name, str) or len(name) > 64 or not name.isprintable():
         raise ValueError('Use a run name of at most 64 printable characters')
     options['name'] = name.strip()
+    if qa is not None:
+        options['texts'] = ['Knowledge Lab']
     if set(options) != set(BASE):
         raise ValueError('Missing or unexpected settings')
     for key, maximum in [('steps', 20000), ('interval', 20000), ('batch', 32)]:
@@ -75,21 +94,50 @@ def prepare(options, root=ROOT / 'checkpoints'):
         raise ValueError('Increase the save interval to keep at most 100 periodic saves.')
     if type(options['rate']) not in (int, float) or not 0.000001 <= options['rate'] <= .1:
         raise ValueError('Invalid learning rate')
-    if options['parent'] and options['parent'] not in checkpoints():
+    files = checkpoints()
+    if (qa is not None or options['parent']) and options['parent'] not in files:
         raise ValueError('Select an existing checkpoint')
+    parent = options['parent']
+    if parent:
+        inherited = run_catalog(files)[files[parent].parent.name]['version']
+        if version and version != inherited:
+            raise ValueError('Continue with the saved version or start a new model')
+        version = inherited
+    elif version is None:
+        version = '0.1'
+    if version not in ('0.1', '0.2'):
+        raise ValueError('Unknown model version')
+    options.update(version=version, lesson=lesson)
     sources = {p.name: p for p in (ROOT / 'data').glob('*.txt')}
     names = options['texts']
-    if not isinstance(names, list) or not names or any(n not in sources for n in names):
+    if lesson:
+        options['name'] = options['name'] or f'Version {version} · {lessons.TITLES[lesson]}'
+        options['texts'] = [lessons.TITLES[lesson]]
+        if lesson == 'answers':
+            corpus, tests = lessons.questions()
+            options['texts'] = ['Knowledge Lab']
+        else:
+            corpus = lessons.reading(lesson)
+    elif qa is not None:
+        corpus, stamp = qa
+        parent = files[options['parent']]
+        title = run_catalog(files)[parent.parent.name]['base']
+        options['name'] = f'{title} · step {int(parent.stem)} · KL{stamp}'
+    elif not isinstance(names, list) or not names or any(n not in sources for n in names):
         raise ValueError('Choose training material')
     if not options['name']:
         options['name'] = ' + '.join(text_title(n) for n in names)[:64]
-    corpus = '\n'.join(sources[n].read_text(encoding='ascii') for n in names)
-    if len(corpus) <= ModelConfig().context_length:
+    if not lesson and qa is None:
+        corpus = '\n'.join(sources[n].read_text(encoding='ascii') for n in names)
+    if qa is None and len(corpus) <= ModelConfig().context_length:
         raise ValueError('Training text must exceed 128 ASCII characters')
     run = root / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     run.mkdir(parents=True)
     (run / 'corpus.txt').write_bytes(corpus.encode('ascii'))
-    publish(run / 'settings.json', dict(options, sha256=hashlib.sha256(corpus.encode()).hexdigest(),
+    if tests is not None:
+        (run / 'tests.txt').write_text(tests, encoding='ascii')
+        (run / 'review.txt').write_text(lessons.reading('reading'), encoding='ascii')
+    publish(run / 'settings.json', dict(options, answer_only=qa is not None or tests is not None, sha256=hashlib.sha256(corpus.encode()).hexdigest(),
                                         torch=str(torch.__version__), python=sys.version))
     return run
 
@@ -103,9 +151,25 @@ def train(run):
     parent = settings['parent']
     state = torch.load(checkpoints()[parent], map_location='cpu', weights_only=True) if parent else None
     config = ModelConfig(**state['config']) if state else ModelConfig()
+    if not state and settings.get('version') == '0.2':
+        config = ModelConfig(version='0.2', embedding_dim=128, num_heads=4, num_layers=4)
     torch.manual_seed(config.random_seed)
     model = LanguageModel(config)
     ids = torch.tensor(CharacterTokenizer(config).encode(raw.decode('ascii')))
+    answer_only = settings.get('answer_only', False)
+    if answer_only:
+        from knowledge import pairs
+        examples = pairs(raw.decode('ascii'))
+        width = max(len(p + a) for p, a in examples)
+        inputs = torch.zeros((len(examples), width), dtype=torch.long)
+        targets = torch.full_like(inputs, -100)  # Cross entropy ignores prompts and padding.
+        for row, (prompt, answer) in enumerate(examples):
+            sequence = torch.tensor(list((prompt + answer + '\n').encode('ascii')))
+            inputs[row, :len(sequence)-1] = sequence[:-1]
+            targets[row, len(prompt)-1:len(sequence)-1] = sequence[len(prompt):]
+    review = settings.get('lesson') == 'answers'
+    if review:
+        ids = torch.tensor(list((run / 'review.txt').read_bytes()))
     optimizer = torch.optim.AdamW(model.parameters(), lr=settings['rate'])
     initial = 0
     mode = 'Fresh weights'
@@ -175,12 +239,17 @@ def train(run):
             finish('Stopped')
             return
 
-        # Keep the original order of random draws and shifted targets.
-        length = config.context_length
-        starts = torch.randint(len(ids) - length, (settings['batch'], 1))
-        batch = ids[starts + torch.arange(length + 1)]
-        logits = model(batch[:, :-1])
-        loss = cross_entropy(logits.transpose(1, 2), batch[:, 1:])
+        # Revisit reading every fifth update to help retain earlier lessons.
+        if answer_only and not (review and (step - initial + 1) % 5 == 0):
+            rows = torch.randint(len(examples), (settings['batch'],))
+            x, y = inputs[rows], targets[rows]
+        else:
+            length = config.context_length
+            starts = torch.randint(len(ids) - length, (settings['batch'], 1))
+            batch = ids[starts + torch.arange(length + 1)]
+            x, y = batch[:, :-1], batch[:, 1:]
+        logits = model(x)
+        loss = cross_entropy(logits.transpose(1, 2), y)
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()

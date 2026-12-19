@@ -1,0 +1,961 @@
+{
+  "run": "20261217-133441",
+  "name": "If\u2014 \u00b7 Original",
+  "parent": "",
+  "rate": null,
+  "date": "2026-12-18T19:47:53.387044-08:00",
+  "history": [],
+  "rows": [
+    {
+      "step": 0,
+      "train": null,
+      "test": 0,
+      "answers": [
+        {
+          "question": "Who was Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "`Ol6lrGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "Who is Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "D}DrGpXD+S^,W2Yp#3Uvk|as}9reeiGC-Jb}9a@|VFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What did Gunga Din carry?",
+          "expected": "Water.",
+          "answer": "EF/iG[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "Where did Gunga Din serve?",
+          "expected": "India.",
+          "answer": "F/iG[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "Who brought water to the soldiers?",
+          "expected": "Gunga Din.",
+          "answer": "CE`3\"mH3kGyJba+SV;iS33kGFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is a bhisti?",
+          "expected": "A water carrier.",
+          "answer": "D}DrGpXD+S^,W2Yp#3Uvk|as}9reeiGC-Jb}9a@|VFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "Who is Rikki-Tikki-Tavi?",
+          "expected": "A mongoose.",
+          "answer": "]~;Pb\\+ni0D)l^,\\>3kGyJba+SV;iS33kGFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What was Rikki-Tikki?",
+          "expected": "A mongoose.",
+          "answer": "GpXD+S^,W2Yp#3Uvk|as}9reeiGC-Jb}9a@|VFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "Who was Teddy?",
+          "expected": "A young boy.",
+          "answer": "KEP4!0#F%rGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "Who was Nag?",
+          "expected": "A cobra.",
+          "answer": "`OkFH,W0#F%rGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "Who was Nagaina?",
+          "expected": "Nag's wife.",
+          "answer": "iP]#`GpXD+S^,W2Yp#3Uvk|as}9reeiGC-Jb}9a@|VFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What was Darzee?",
+          "expected": "A tailorbird.",
+          "answer": "iP]E`GpXD+S^,W2Yp#3Uvk|as}9reeiGC-Jb}9a@|VFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What did Mozart do?",
+          "expected": "He composed music.",
+          "answer": "DrGpXD+S^,W2Yp#3Uvk|as}9reeiGC-Jb}9a@|VFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What kind of animal is the mongoose?",
+          "expected": "A mammal.",
+          "answer": "i0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "Which city is the capital of Italy?",
+          "expected": "Rome.",
+          "answer": "aG\\b\\>3kGyJba+SV;iS33kGFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "Which country has Paris as its capital?",
+          "expected": "France.",
+          "answer": "as}9reeiGC-Jb}9a@|VFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is the job of a baker?",
+          "expected": "A baker bakes bread.",
+          "answer": "aGG[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "Where is Ada's home?",
+          "expected": "Rome.",
+          "answer": "`GpXD+S^,W2Yp#3Uvk|as}9reeiGC-Jb}9a@|VFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "Which pet belongs to Ben?",
+          "expected": "A dog.",
+          "answer": "EF/iG[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is the sum of 5 and 3?",
+          "expected": "8.",
+          "answer": "aGG[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 1?",
+          "expected": "12.",
+          "answer": "`Ol6lrGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 2?",
+          "expected": "13.",
+          "answer": "`Ol6lrGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 3?",
+          "expected": "14.",
+          "answer": "`Ol6lrGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 4?",
+          "expected": "15.",
+          "answer": "`Ol6lrGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 5?",
+          "expected": "16.",
+          "answer": "`Ol6lrGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 6?",
+          "expected": "17.",
+          "answer": "`Ol6lrGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 7?",
+          "expected": "18.",
+          "answer": "`Ol6lrGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 8?",
+          "expected": "19.",
+          "answer": "`Ol6lrGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 9?",
+          "expected": "20.",
+          "answer": "`Ol6lrGy[D^i[JHW&{r0_rrM]4)V,Dre`GB^z)n+FH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 10?",
+          "expected": "21.",
+          "answer": "DrGpXD+S^,W2Yp#3Uvk|as}9reeiGC-Jb}9a@|VFH,OkOO9:;re`3k)YFHW&>aGGGOO5Ux>Dre`9)l3kGy[P]yOkG]UC;]HW&pX6lD^",
+          "correct": false
+        }
+      ],
+      "if.txt": 0.1367053998632946,
+      "gunga_din.txt": 0.10273972602739725
+    },
+    {
+      "step": 100,
+      "train": null,
+      "test": 0,
+      "answers": [
+        {
+          "question": "Who was Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "the the the the the the the the theand the the the the the the the the the the the the the the the the t",
+          "correct": false
+        },
+        {
+          "question": "Who is Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "the the the the the thean the the the the the theand the the the the thealour the the the the the the the",
+          "correct": false
+        },
+        {
+          "question": "What did Gunga Din carry?",
+          "expected": "Water.",
+          "answer": "the the the the the the the the the the the the the the the the the the the the the the the the t",
+          "correct": false
+        },
+        {
+          "question": "Where did Gunga Din serve?",
+          "expected": "India.",
+          "answer": "the the the the the the theand the the the the the the the the the the the the the the the the t",
+          "correct": false
+        },
+        {
+          "question": "Who brought water to the soldiers?",
+          "expected": "Gunga Din.",
+          "answer": "the the the the the the the the the the the the the thean the the the the the the the th",
+          "correct": false
+        },
+        {
+          "question": "What is a bhisti?",
+          "expected": "A water carrier.",
+          "answer": "the the the the the thean the the the the the theand the the the the thealour the the the the the the the",
+          "correct": false
+        },
+        {
+          "question": "Who is Rikki-Tikki-Tavi?",
+          "expected": "A mongoose.",
+          "answer": "the the the the the the the the the the the the the the the the the the the the the the the the th",
+          "correct": false
+        },
+        {
+          "question": "What was Rikki-Tikki?",
+          "expected": "A mongoose.",
+          "answer": "the the the the the the the the the the the the the the the the the the the the the the the the the t",
+          "correct": false
+        },
+        {
+          "question": "Who was Teddy?",
+          "expected": "A young boy.",
+          "answer": "the the the the the the the the the theand the the the the the the the the the the the the the the the the t",
+          "correct": false
+        },
+        {
+          "question": "Who was Nag?",
+          "expected": "A cobra.",
+          "answer": "the the the the the the theand the the the the the theand the the the the thealour the the the the the the the",
+          "correct": false
+        },
+        {
+          "question": "Who was Nagaina?",
+          "expected": "Nag's wife.",
+          "answer": "the the the the the the the the the theand the theand the the the the theand the the the the the the the t",
+          "correct": false
+        },
+        {
+          "question": "What was Darzee?",
+          "expected": "A tailorbird.",
+          "answer": "the the the the the the the the the theand the theand the the the the thealour the the the the the the the",
+          "correct": false
+        },
+        {
+          "question": "What did Mozart do?",
+          "expected": "He composed music.",
+          "answer": "the the the the the the the the the the the theand the the the the theand the the the the the the the t",
+          "correct": false
+        },
+        {
+          "question": "What kind of animal is the mongoose?",
+          "expected": "A mammal.",
+          "answer": "the the the the the the the the the the the the the the the the the the the the the th",
+          "correct": false
+        },
+        {
+          "question": "Which city is the capital of Italy?",
+          "expected": "Rome.",
+          "answer": "the the the the the your the youthe the the the your the your the the the the the the t",
+          "correct": false
+        },
+        {
+          "question": "Which country has Paris as its capital?",
+          "expected": "France.",
+          "answer": "the the the the the the theand the the the the the the the the the the the the the ",
+          "correct": false
+        },
+        {
+          "question": "What is the job of a baker?",
+          "expected": "A baker bakes bread.",
+          "answer": "the the the the the the the the the theand the the the the theand the the the the the the the t",
+          "correct": false
+        },
+        {
+          "question": "Where is Ada's home?",
+          "expected": "Rome.",
+          "answer": "the the the the the the the the theand the theand the the the the thealour the the the the the the the",
+          "correct": false
+        },
+        {
+          "question": "Which pet belongs to Ben?",
+          "expected": "A dog.",
+          "answer": "the the the the the the the the the the the the the theand the the the the the the the the the th",
+          "correct": false
+        },
+        {
+          "question": "What is the sum of 5 and 3?",
+          "expected": "8.",
+          "answer": "the the the the the the the the the theand the the the the thealour the the the the the the the",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 1?",
+          "expected": "12.",
+          "answer": "the the the the the the the theallour the the the the the the the the the the the the the the the the th",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 2?",
+          "expected": "13.",
+          "answer": "the the the the the the the theallour the the the the the the the the the the the the the the the the th",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 3?",
+          "expected": "14.",
+          "answer": "the the the the the the the theallour the the the the the the the the the the the the the the the the th",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 4?",
+          "expected": "15.",
+          "answer": "the the the the the the the theallour the the the the the the the the the the the the the the the the th",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 5?",
+          "expected": "16.",
+          "answer": "the the the the the the the theallour the the the the the the the the the the the the the the the the th",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 6?",
+          "expected": "17.",
+          "answer": "the the the the the the the theallour the the the the the the the the the the the the the the the the th",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 7?",
+          "expected": "18.",
+          "answer": "the the the the the the the theallour the the the the the the the the the the the the the the the the th",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 8?",
+          "expected": "19.",
+          "answer": "the the the the the the the thealllour the the the the the the the the the the the the the the the the t",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 9?",
+          "expected": "20.",
+          "answer": "the the the the the the the thealllour the the the the the the the the the the the the the the the the t",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 10?",
+          "expected": "21.",
+          "answer": "the the the the the the the the the the the theand the the the the thealour the the the the the the the",
+          "correct": false
+        }
+      ],
+      "if.txt": 34.92822966507177,
+      "gunga_din.txt": 22.773972602739725
+    },
+    {
+      "step": 500,
+      "train": null,
+      "test": 0,
+      "answers": [
+        {
+          "question": "Who was Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "tre tre tre tre tre tro trofofofoling woors mon",
+          "correct": false
+        },
+        {
+          "question": "Who is Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "tre tre tre trere tre tro trofofolo,",
+          "correct": false
+        },
+        {
+          "question": "What did Gunga Din carry?",
+          "expected": "Water.",
+          "answer": "tre treathos tho the tho ga yos go goken",
+          "correct": false
+        },
+        {
+          "question": "Where did Gunga Din serve?",
+          "expected": "India.",
+          "answer": "tre tre tre treho tro tho thofofoling won",
+          "correct": false
+        },
+        {
+          "question": "Who brought water to the soldiers?",
+          "expected": "Gunga Din.",
+          "answer": "th tooook gand h he foolis,",
+          "correct": false
+        },
+        {
+          "question": "What is a bhisti?",
+          "expected": "A water carrier.",
+          "answer": "th tho tho took tof's fooken",
+          "correct": false
+        },
+        {
+          "question": "Who is Rikki-Tikki-Tavi?",
+          "expected": "A mongoose.",
+          "answer": "th to to tompors tompou's ols olse;",
+          "correct": false
+        },
+        {
+          "question": "What was Rikki-Tikki?",
+          "expected": "A mongoose.",
+          "answer": "th tho topold wou's th tools mas drs dols,",
+          "correct": false
+        },
+        {
+          "question": "Who was Teddy?",
+          "expected": "A young boy.",
+          "answer": "is told and and aind aing aing,",
+          "correct": false
+        },
+        {
+          "question": "Who was Nag?",
+          "expected": "A cobra.",
+          "answer": "th tho the tre tre trima twora tor th tooooken",
+          "correct": false
+        },
+        {
+          "question": "Who was Nagaina?",
+          "expected": "Nag's wife.",
+          "answer": "th th tre tre tre tre troofofoken",
+          "correct": false
+        },
+        {
+          "question": "What was Darzee?",
+          "expected": "A tailorbird.",
+          "answer": "tho tho g tre trofolos y token",
+          "correct": false
+        },
+        {
+          "question": "What did Mozart do?",
+          "expected": "He composed music.",
+          "answer": "and and aind aind aing y nererererere aind bour your lal beging,",
+          "correct": false
+        },
+        {
+          "question": "What kind of animal is the mongoose?",
+          "expected": "A mammal.",
+          "answer": "ar a thold wour ir tugs then the the toooke;",
+          "correct": false
+        },
+        {
+          "question": "Which city is the capital of Italy?",
+          "expected": "Rome.",
+          "answer": "t tre tre tre tre troooook took tooook wistooooou,",
+          "correct": false
+        },
+        {
+          "question": "Which country has Paris as its capital?",
+          "expected": "France.",
+          "answer": "th tho two to impon",
+          "correct": false
+        },
+        {
+          "question": "What is the job of a baker?",
+          "expected": "A baker bakes bread.",
+          "answer": "th tre tre tre tre treayou've tw",
+          "correct": false
+        },
+        {
+          "question": "Where is Ada's home?",
+          "expected": "Rome.",
+          "answer": "th tho the the tre trofof fof fof fof yokamen",
+          "correct": false
+        },
+        {
+          "question": "Which pet belongs to Ben?",
+          "expected": "A dog.",
+          "answer": "treath you thed giming outou",
+          "correct": false
+        },
+        {
+          "question": "What is the sum of 5 and 3?",
+          "expected": "8.",
+          "answer": "tho the tre tre trehe tre trofofofoken",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 1?",
+          "expected": "12.",
+          "answer": "th tho the the the the thofofoken",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 2?",
+          "expected": "13.",
+          "answer": "th tho the the the thofofoken",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 3?",
+          "expected": "14.",
+          "answer": "th tho the the the thofofoken",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 4?",
+          "expected": "15.",
+          "answer": "th tho the the the thofofoken",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 5?",
+          "expected": "16.",
+          "answer": "th tho the the the thofofoken",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 6?",
+          "expected": "17.",
+          "answer": "th tho the the the thofofoken",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 7?",
+          "expected": "18.",
+          "answer": "th tho the the the thehe tofofoken",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 8?",
+          "expected": "19.",
+          "answer": "th tho the the the thofofoken",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 9?",
+          "expected": "20.",
+          "answer": "th tho the the the thofofoken",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 10?",
+          "expected": "21.",
+          "answer": "th tho the the the the trofofoken",
+          "correct": false
+        }
+      ],
+      "if.txt": 71.77033492822966,
+      "gunga_din.txt": 17.80821917808219
+    },
+    {
+      "step": 1000,
+      "train": null,
+      "test": 0,
+      "answers": [
+        {
+          "question": "Who was Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "tremamp orte ostos'ls om: om: y 'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "Who is Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "trempostos' om: 'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "What did Gunga Din carry?",
+          "expected": "Water.",
+          "answer": "tand the two impostos just the same;",
+          "correct": false
+        },
+        {
+          "question": "Where did Gunga Din serve?",
+          "expected": "India.",
+          "answer": "tremampos ostos om: 'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "Who brought water to the soldiers?",
+          "expected": "Gunga Din.",
+          "answer": "im-and tomand thtse yourser;",
+          "correct": false
+        },
+        {
+          "question": "What is a bhisti?",
+          "expected": "A water carrier.",
+          "answer": "the trthe trem: 'Hold on!'Hold owivinwds k thand kep alllowing th m:and y our hemanep of allsting your hi",
+          "correct": false
+        },
+        {
+          "question": "Who is Rikki-Tikki-Tavi?",
+          "expected": "A mongoose.",
+          "answer": "the tre tre tre sompompols'ls on",
+          "correct": false
+        },
+        {
+          "question": "What was Rikki-Tikki?",
+          "expected": "A mongoose.",
+          "answer": "t tre tre tremampors 'e om:a 'Hold on!'Hold otok of of of witof kand mand Disaster",
+          "correct": false
+        },
+        {
+          "question": "Who was Teddy?",
+          "expected": "A young boy.",
+          "answer": "' thema tra trap foolstifg f frvifon",
+          "correct": false
+        },
+        {
+          "question": "Who was Nag?",
+          "expected": "A cobra.",
+          "answer": "thepo 'ema oolsts ols,",
+          "correct": false
+        },
+        {
+          "question": "Who was Nagaina?",
+          "expected": "Nag's wife.",
+          "answer": "tepop imp om: 'Hold on!'vicwotowds ands th,",
+          "correct": false
+        },
+        {
+          "question": "What was Darzee?",
+          "expected": "A tailorbird.",
+          "answer": "tcrrrepos 'e trrrrrre twoma ame a trap trapos ftwo ime;",
+          "correct": false
+        },
+        {
+          "question": "What did Mozart do?",
+          "expected": "He composed music.",
+          "answer": "y and maneve ap of of Disisaster",
+          "correct": false
+        },
+        {
+          "question": "What kind of animal is the mongoose?",
+          "expected": "A mammal.",
+          "answer": "g gagin th fre nof irin onenenen",
+          "correct": false
+        },
+        {
+          "question": "Which city is the capital of Italy?",
+          "expected": "Rome.",
+          "answer": "o nd trtrtooo crse yourseirtartar art e nof hemake thimers or;",
+          "correct": false
+        },
+        {
+          "question": "Which country has Paris as its capital?",
+          "expected": "France.",
+          "answer": "the tre tremampor ols'Hold on!'vicwowds ands tun!'ving you'",
+          "correct": false
+        },
+        {
+          "question": "What is the job of a baker?",
+          "expected": "A baker bakes bread.",
+          "answer": "tr trtrtrtr trema trama thit th trame tra trap for foolst",
+          "correct": false
+        },
+        {
+          "question": "Where is Ada's home?",
+          "expected": "Rome.",
+          "answer": "tr tremama thththth ools om: om:m:  'Hold y old on!'",
+          "correct": false
+        },
+        {
+          "question": "Which pet belongs to Ben?",
+          "expected": "A dog.",
+          "answer": "you eild wavifeds lowings iends ien ien ien nof pien pie of pien pien of pien pien of pie conue",
+          "correct": false
+        },
+        {
+          "question": "What is the sum of 5 and 3?",
+          "expected": "8.",
+          "answer": "thema thth,",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 1?",
+          "expected": "12.",
+          "answer": "the themman thth,",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 2?",
+          "expected": "13.",
+          "answer": "the themman thth,",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 3?",
+          "expected": "14.",
+          "answer": "the themman thth,",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 4?",
+          "expected": "15.",
+          "answer": "the themman thth,",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 5?",
+          "expected": "16.",
+          "answer": "the themman thth,",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 6?",
+          "expected": "17.",
+          "answer": "the themman thth,",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 7?",
+          "expected": "18.",
+          "answer": "the themman thth,",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 8?",
+          "expected": "19.",
+          "answer": "the themman thth,",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 9?",
+          "expected": "20.",
+          "answer": "the themman thth,",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 10?",
+          "expected": "21.",
+          "answer": "the themma 'Hold on!'vitowds and--and kep kep alllk owinwal th thame wiwor wor k-anor thththth,",
+          "correct": false
+        }
+      ],
+      "if.txt": 96.2406015037594,
+      "gunga_din.txt": 18.458904109589042
+    },
+    {
+      "step": 2000,
+      "train": null,
+      "test": 0,
+      "answers": [
+        {
+          "question": "Who was Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "them: 'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "Who is Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "them: 'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "What did Gunga Din carry?",
+          "expected": "Water.",
+          "answer": "'em: 'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "Where did Gunga Din serve?",
+          "expected": "India.",
+          "answer": "trtwo them: 'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "Who brought water to the soldiers?",
+          "expected": "Gunga Din.",
+          "answer": "just the same;",
+          "correct": false
+        },
+        {
+          "question": "What is a bhisti?",
+          "expected": "A water carrier.",
+          "answer": "them: 'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "Who is Rikki-Tikki-Tavi?",
+          "expected": "A mongoose.",
+          "answer": "'str sempomporsempors ompols;",
+          "correct": false
+        },
+        {
+          "question": "What was Rikki-Tikki?",
+          "expected": "A mongoose.",
+          "answer": "'e 'Hold on!'Hoy 'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "Who was Teddy?",
+          "expected": "A young boy.",
+          "answer": "'emand theman, a akep of fof Disastystos 'ir",
+          "correct": false
+        },
+        {
+          "question": "Who was Nag?",
+          "expected": "A cobra.",
+          "answer": "them: 'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "Who was Nagaina?",
+          "expected": "Nag's wife.",
+          "answer": "'ep of of ane,",
+          "correct": false
+        },
+        {
+          "question": "What was Darzee?",
+          "expected": "A tailorbird.",
+          "answer": "trtrtcrsemam: 'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "What did Mozart do?",
+          "expected": "He composed music.",
+          "answer": "jIAn youseur theur theame sime;",
+          "correct": false
+        },
+        {
+          "question": "What kind of animal is the mongoose?",
+          "expected": "A mammal.",
+          "answer": "just the same;",
+          "correct": false
+        },
+        {
+          "question": "Which city is the capital of Italy?",
+          "expected": "Rome.",
+          "answer": "'e yok an!'e thilk--an!'Hor e,",
+          "correct": false
+        },
+        {
+          "question": "Which country has Paris as its capital?",
+          "expected": "France.",
+          "answer": "'em: 'Hold on!'Hold on!'",
+          "correct": false
+        },
+        {
+          "question": "What is the job of a baker?",
+          "expected": "A baker bakes bread.",
+          "answer": "'Hold on!'e oeik oe,",
+          "correct": false
+        },
+        {
+          "question": "Where is Ada's home?",
+          "expected": "Rome.",
+          "answer": "'eman,ts trsits youerts two impostors just the same;",
+          "correct": false
+        },
+        {
+          "question": "Which pet belongs to Ben?",
+          "expected": "A dog.",
+          "answer": "justhe the sameme;",
+          "correct": false
+        },
+        {
+          "question": "What is the sum of 5 and 3?",
+          "expected": "8.",
+          "answer": "theman ththth,",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 1?",
+          "expected": "12.",
+          "answer": "'Hold on!'Hoy '",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 2?",
+          "expected": "13.",
+          "answer": "'Hold on!'Hoy '",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 3?",
+          "expected": "14.",
+          "answer": "'Hold on!'Hoy '",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 4?",
+          "expected": "15.",
+          "answer": "'Hold on!'Hoy '",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 5?",
+          "expected": "16.",
+          "answer": "'Hold on!'Hoy '",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 6?",
+          "expected": "17.",
+          "answer": "'Hold on!'Hoy '",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 7?",
+          "expected": "18.",
+          "answer": "'Hold on!'Hoy '",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 8?",
+          "expected": "19.",
+          "answer": "'Hold on!'Hoy '",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 9?",
+          "expected": "20.",
+          "answer": "'Hold on!'Hoy '",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 10?",
+          "expected": "21.",
+          "answer": "Willse;",
+          "correct": false
+        }
+      ],
+      "if.txt": 99.24812030075188,
+      "gunga_din.txt": 17.945205479452056
+    }
+  ],
+  "trainCount": 0,
+  "testCount": 30,
+  "overlap": 0,
+  "trainVersion": null,
+  "testVersion": "e91a17edfe81e588f19458c5910b8349ce3ee2732d7ae398e073a906578c8561",
+  "poemVersion": "ab637f1aa1bb72fb3271ba0f0fa44821c01d72c1ab2798f2f5dc4d7f9b700220"
+}

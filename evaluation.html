@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Model Evaluation · Kipling</title>
+<title>Test poems · Kipling</title>
 <style>
 body{max-width:1020px;margin:5vh auto;padding:0 5%;background:#f8f5ec;color:#183d37;font:16px/1.5 system-ui}
 h1,h2{font:normal 42px Georgia;margin:16px 0}h2{font-size:28px}
@@ -24,12 +24,12 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 td,th{padding:9px;text-align:right;border-bottom:1px solid #cfdbd1;white-space:nowrap}
 th{position:sticky;top:0;background:#165649;color:white}
 </style>
-<header><small>AI LEARNING LAB</small><nav><a href="/" target="_blank" rel="noopener">Playground ↗</a> <a href="/training" target="_blank" rel="noopener">Training Lab ↗</a></nav></header>
+<header><small>AI LEARNING LAB</small><nav><a href="/" target="_blank" rel="noopener">Playground ↗</a> <a href="/training" target="_blank" rel="noopener">Train a model ↗</a> <a style="color:inherit" href="/knowledge" target="_blank" rel="noopener">Questions & answers ↗</a> <a style="color:inherit" href="/experiments" target="_blank" rel="noopener">Results ↗</a></nav></header>
 <section id="evaluation">
-<h1>Model Evaluation</h1>
-<p>When training finishes or you stop and save, the lab scores the final checkpoint on every text in <code>data/</code>. You can also test any saved checkpoint without changing its weights.</p>
-<label>Checkpoint to evaluate<select id="testModel"></select></label>
-<button disabled id="evaluate">Evaluate checkpoint</button>
+<h1>Test poems</h1>
+<p>How often does the model guess the next character in each poem? For question scores, open <a href="/experiments">Results</a>.</p>
+<label>Saved model<select id="testModel"></select></label>
+<button disabled id="evaluate">Test poems</button>
 <p role="status" id="testState"></p>
 <p id="missing"></p>
 <label>Compare scores for<select id="testText"></select></label>
@@ -70,7 +70,7 @@ function renderScores(){
  const selected=reports.find(r=>r.checkpoint===$('testModel').value)
  const missing=texts.filter(name=>!selected||!selected.results.some(r=>r.text===name&&!r.error))
  $('missing').textContent=!$('testModel').value?'Train a model first.':missing.length?
-  'No score for '+missing.join(', ')+'. Choose Evaluate checkpoint to score all current texts.':'' 
+  'No score for '+missing.join(', ')+'. Choose Test poems to score all current texts.':''
  const key=$('testText').value
  const body=$('scores').tBodies[0]
  body.replaceChildren()
