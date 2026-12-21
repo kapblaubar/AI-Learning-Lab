@@ -1,4 +1,5 @@
 """Single CPU training worker for the terminal and Training Lab."""
+import fcntl
 import hashlib
 import json
 import os
@@ -47,6 +48,9 @@ def run_catalog(files):
                 stamp = title.rsplit(' · KL', 1)[1].split()[0]
                 title = f"{base} · step {int(Path(meta['parent']).stem)} · KL{stamp}"
             title += f" · LR {meta['rate']}"
+        station = file.parent / 'station.json'
+        if station.exists():
+            title = json.loads(station.read_text())['name']
         version = meta.get('version', '0.1')
         runs[key] = dict(version=version, lesson=meta.get('lesson', ''), name=title, base=base, texts=texts, parent=meta.get('parent', ''))
     # Disambiguate repeated names while keeping timestamps out of ordinary menus.
@@ -72,7 +76,7 @@ def publish(path, data):
     tmp.replace(path)
 
 
-def prepare(options, root=ROOT / 'checkpoints', *, qa=None):
+def prepare(options, root=ROOT / 'checkpoints', *, qa=None, materials=None):
     options = dict(options)
     version = options.pop('version', None)
     lesson = options.pop('lesson', '')
@@ -110,7 +114,14 @@ def prepare(options, root=ROOT / 'checkpoints', *, qa=None):
     options.update(version=version, lesson=lesson)
     sources = {p.name: p for p in (ROOT / 'data').glob('*.txt')}
     names = options['texts']
-    if lesson:
+    if materials:
+        if lesson or qa is not None:
+            raise ValueError('Choose a lesson or library materials.')
+        options['texts'] = names = [m['title'] for m in materials]
+        options['sources'] = [dict(title=m['title'], group=m['group'], version=m['version'],
+                                   length=len(m['text'])) for m in materials]
+        corpus = '\n'.join(m['text'] for m in materials)
+    elif lesson:
         options['name'] = options['name'] or f'Version {version} · {lessons.TITLES[lesson]}'
         options['texts'] = [lessons.TITLES[lesson]]
         if lesson == 'answers':
@@ -127,7 +138,7 @@ def prepare(options, root=ROOT / 'checkpoints', *, qa=None):
         raise ValueError('Choose training material')
     if not options['name']:
         options['name'] = ' + '.join(text_title(n) for n in names)[:64]
-    if not lesson and qa is None:
+    if not lesson and qa is None and not materials:
         corpus = '\n'.join(sources[n].read_text(encoding='ascii') for n in names)
     if qa is None and len(corpus) <= ModelConfig().context_length:
         raise ValueError('Training text must exceed 128 ASCII characters')
@@ -269,4 +280,7 @@ def train(run):
 if __name__ == '__main__':
     directory = Path(sys.argv[1]) if len(sys.argv) == 2 else prepare(BASE)
     print(directory, flush=True)
-    train(directory)
+    # Keep disk cleanup out of terminal runs and workers surviving a server restart.
+    with (directory/'settings.json').open() as lock:
+        fcntl.flock(lock, fcntl.LOCK_SH)
+        train(directory)

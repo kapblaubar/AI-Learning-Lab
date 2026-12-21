@@ -24,7 +24,7 @@ summary{cursor:pointer;font-weight:bold}output{display:block;position:sticky;top
 .archive h2{margin-top:0}
 #pdfStatus{margin-bottom:0;font-size:14px}
 </style>
-<nav><small>AI LEARNING LAB</small><a href="/">Playground</a><a href="/knowledge">Questions & answers</a><a href="/training">Train a model</a><a href="/evaluation">Test poems</a><a href="#manage">Manage runs &amp; reports</a></nav>
+<nav><a style="color:inherit" href="/#map">Model map</a> <small>AI LEARNING LAB</small><a href="/playground">Playground</a><a href="/knowledge">Questions & answers</a><a href="/training">Train a model</a><a href="/evaluation">Test poems</a><a href="#manage">Manage runs &amp; reports</a></nav>
 <h1>Results</h1>
 <div class="archive">
 <h2>All reports in one PDF</h2>
@@ -149,7 +149,9 @@ function compare(){
  })
  $('summary').replaceChildren(...notes)
  table('scores',['Run','Step','Training','Tests','If—','Gunga Din','Loss'],rows)
- menu('step',steps,keys[0]+'/'+reports[0].rows.at(-1).step)
+ const requestedStep=Number(new URLSearchParams(location.hash.split('?')[1]).get('step')??-1)
+ const preferred=keys[0]+'/'+requestedStep
+ menu('step',steps,steps.some(([v])=>v===preferred)?preferred:keys[0]+'/'+reports[0].rows.at(-1).step)
  answers().catch(error)
 }
 async function answers(){
@@ -199,9 +201,9 @@ $('pdf').onclick=async()=>{
 async function refresh(completed=false){
  data=await api()
  pdfStatus(data.job)
- menu('run',runOptions(),$('run').value||location.hash.slice(1))
+ menu('run',runOptions(),$('run').value||location.hash.slice(1).split('?')[0])
  const options=reportOptions()
- const requested=options.find(([key])=>data.reports[key].run===location.hash.slice(1))
+ const requested=options.find(([key])=>data.reports[key].run===location.hash.slice(1).split('?')[0])
  menu('first',options,completed?'':initial&&requested?requested[0]:$('first').value)
  menu('second',[['','No comparison'],...options])
  if(initial&&options.length){

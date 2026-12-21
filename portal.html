@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model map · AI Learning Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#152d36;font:15px/1.5 system-ui,sans-serif}
+header{background:#112f39;color:white}main,.bar{max-width:1290px;margin:auto;padding:22px 4%}
+.bar,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.bar{justify-content:space-between;padding-block:16px}
+.logo{font-size:18px;letter-spacing:-.4px}.logo:before{content:'◉';margin-right:10px;color:#65ddba}
+nav a{color:#cae2e4;text-decoration:none;padding:7px 12px;border-radius:7px}nav a.active{background:#32535c;color:white}
+h1,h2,h3,p{margin:0 0 14px}h1{font-size:32px;letter-spacing:-1px}h2{font-size:21px;line-height:1.25}
+small,.muted,label{color:#526973}small{font-size:13px}b,summary{font-weight:650}
+a{color:#00685d}button,input,textarea,select,.btn{font:inherit;padding:9px 12px;border:1px solid #c8d5d6;border-radius:8px;background:white;color:inherit;max-width:100%;min-width:0}
+button,.btn,summary{cursor:pointer}button,.btn{font-weight:600;text-decoration:none}button:hover,.btn:hover{border-color:#007669;background:#e4f6f0;color:#114039}
+.primary{color:white;background:#007565;border-color:#007565}.danger{color:#a32924}button:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+.card,dialog{background:white;padding:22px;border:1px solid #dbe3e3;border-radius:15px;box-shadow:0 3px 8px #17363505;overflow-wrap:anywhere}
+dialog{width:min(480px,95%);color:inherit}dialog::backdrop{background:#0e233a77}
+aside{position:sticky;top:12px}.row{margin-bottom:14px}.spread{justify-content:space-between}
+label{display:block;margin-bottom:10px}label input:not([type=checkbox]),label select,textarea{display:block;width:100%;margin-top:5px;color:#152d36}
+textarea{resize:vertical}hr{border:0;border-top:1px solid #e1e9e7;margin:18px 0}
+[hidden]{display:none!important}
+#tree{background:radial-gradient(#dce6e5 .85px,transparent 1px) 0 0/14px 14px;padding:10px;overflow:auto}
+ul{list-style:none;margin:0;padding-left:26px}#tree>ul{padding:0;min-width:315px}
+#tree li{position:relative;padding:4px 0 4px 12px}
+#tree li:before,#tree li:after{position:absolute;content:'';left:-10px;width:36px;border-left:4px solid var(--line);pointer-events:none}
+#tree li:before{top:-5px;height:37px;border-bottom:4px solid var(--line);border-radius:0 0 0 17px}
+#tree li:after{top:25px;bottom:-6px}#tree li:last-child:after,#tree>ul>li:before,#tree>ul>li:after{display:none}
+.stop{display:flex;position:relative;align-items:center;gap:5px}.station{text-align:left;display:flex;align-items:center;gap:10px;flex:1;padding:9px;background:#fffffff5;font-size:14px}
+.station:before{content:'';border-radius:50%;border:5px solid var(--line);background:white;min-width:10px;height:10px}
+.selected{background:#e5f6f1;border-color:#007565;box-shadow:0 0 0 1px #007565}
+.station span:first-child{flex:1}.station small{display:block;font-weight:400}.badge{font-variant-numeric:tabular-nums;font-size:13px;color:#195b57}
+.fold{padding:4px 9px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.metric{background:#f0f6f5;padding:12px;border-radius:9px}.metric b{display:block;font-size:20px}
+#notice{position:sticky;top:0;background:#fff0d7;padding:12px;z-index:5;white-space:pre-wrap}
+#selected{flex:1;max-width:680px}#progress{margin-bottom:18px}progress{accent-color:#007565;width:100%}
+details{margin-top:12px}summary{color:#13695c}details[open] summary{margin-bottom:12px}
+#choices{max-height:350px;overflow:auto}#choices label{padding:8px;border-bottom:1px solid #edf2f2;margin:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}.wide{width:100%}
+@media(max-width:800px){.grid{grid-template-columns:100%}.card{padding:15px}aside{position:static}main{padding:15px 3%}nav{gap:0}nav a{padding:7px}#tree{max-height:48vh;padding:3px}ul{padding-left:18px}.bar{gap:5px}input,select,textarea{font-size:16px}.row{gap:7px}h1{font-size:26px}}
+#guide li{margin-bottom:12px}#guide ol{padding-left:22px}#guide .metric{overflow-wrap:anywhere}
+</style>
+<header><div class="bar"><b class="logo">AI Learning Lab</b><nav>
+<a href="#map">Model map</a><a href="#library">Library</a><a href="#train">Train</a><a href="#test">Test</a><a href="#results">Results</a>
+<a href="#guide">User guide</a></nav></div></header>
+<main>
+<div id="notice" hidden role="alert"></div>
+<div class="row"><b>Selected model</b><select aria-label="Selected model" id="selected"></select><button id="fresh">Start from NULL</button></div>
+<div id="progress" class="card" hidden></div>
+<section id="map">
+<div class="row spread"><h1>Model map</h1><small id="storage"></small></div>
+<div class="grid">
+<div class="card">
+<div class="row spread"><select aria-label="Station score" id="metric"><option value="test">Test answers</option><option value="train">Training answers</option><option value="if.txt">If—</option><option value="gunga_din.txt">Gunga Din</option></select>
+<button id="fold">Collapse all</button><label><input type="checkbox" id="archives"> Show archived</label></div>
+<div id="tree"></div>
+<small>Each line follows a training path. Scores use the last saved step unless you select an earlier one.</small>
+</div>
+<aside class="card" id="detail"></aside>
+</div></section>
+<section hidden id="library"><h1>Knowledge library</h1>
+<div class="grid"><div class="card">
+<div class="row"><select aria-label="Library item" id="item"></select><button id="newdoc">+ New document</button></div>
+<div id="fields"><label>Document title<input id="title" maxlength="80"></label><label>Collection<input id="group" list="groups" maxlength="80"></label><datalist id="groups"></datalist></div>
+<p id="hint" class="muted"></p>
+<label id="upload">Import plain text <input type="file" id="file" accept=".txt,text/plain"></label>
+<textarea aria-label="Material text" id="text" rows="16" spellcheck="false"></textarea>
+<div class="row"><button id="save" class="primary">Save changes</button><button id="copy">Make editable copy</button><small id="saved"></small></div></div>
+<div class="card"><h2>Reuse materials across branches</h2><p>Paste stories, poems, news articles or contracts. Type a new collection name to group related texts. The character model reads plain ASCII with straight quotes. Keep each upload under 2 MB.</p><p>Saving changes affects future runs. Each saved model keeps its own training snapshot.</p><a class="btn" href="#train">Choose training materials →</a></div>
+</div></section>
+<section hidden id="train"><h1>Train a branch</h1><form id="form" class="grid">
+<div class="card"><h2>Training materials</h2><label>Source<select id="source"><option value="">Library selection</option><option value="english">Lesson 1 · English</option><option value="facts">Lesson 2 · Facts + English</option><option value="reading">Lesson 3 · Stories, poems + earlier lessons</option><option value="answers">Lesson 4 · Q&amp;A + reading review</option></select></label>
+<div id="choices"></div><p id="lessonInfo"></p><a href="#library">Edit library →</a></div>
+<div class="card"><h2 id="parent"></h2><p>Training saves a new station. The original checkpoint stays available.</p>
+<label>New station name<input id="name" required maxlength="64" placeholder="e.g. Shakespeare · first pass"></label>
+<label>Additional training steps<input id="steps" type="number" min="1" max="20000" value="2000" required></label>
+<details><summary>Training settings</summary>
+<label id="versionLabel">Model version<select id="version"><option>0.2</option><option>0.1</option></select></label>
+<label>Learning rate<input id="rate" type="number" step="any" value="0.0005" required></label>
+<label>Batch size<input id="batch" type="number" value="8" required></label>
+<label>Save every N steps<input id="interval" type="number" value="500" required></label></details>
+<hr><button class="primary" id="start">Start training</button> <a href="/course">Guided course ↗</a></div></form></section>
+<section hidden id="test"><h1>Test the selected step</h1><div class="grid">
+<div class="card"><h2>Try a prompt</h2><label>Question or passage<textarea rows="4" id="prompt">Where did Gunga Din serve?</textarea></label>
+<label><input type="checkbox" id="qa" checked> Format as a question and answer</label>
+<button id="ask" class="primary">Generate answer</button> <a id="play">Inspect tokens ↗</a><pre id="output"></pre></div>
+<div class="card"><h2>Measure performance</h2><p>Check answers against expected text, or score every saved step on questions and both poems.</p><div class="row"><a class="btn" id="quick">Test answers ↗</a><button class="score">Score all steps</button></div><a href="#results">View results →</a></div>
+</div></section>
+<section hidden id="results"><h1>Compare results</h1><div class="grid"><div class="card" id="left"></div><div class="card"><label>Compare with<select id="compare"></select></label><div id="right"></div></div></div>
+<div class="card"><p id="warning"></p><p>Training answers measure recall. Test answers count exact matches on the test set. Lesson 4 freezes 12 extra questions alongside the original 30. Other runs may use the current test library. Poem scores measure next-character accuracy. A dash means no measurement.</p>
+<div class="row"><button class="score">Score all steps</button><a id="report">Detailed reports ↗</a><a href="/experiments#manage">Manage reports ↗</a><a id="pdf" href="/reports.pdf" download>Download latest PDF</a></div></div></section>
+<section hidden id="guide">
+<h1>User guide</h1>
+<div class="card">
+<h2>What kind of GPT is this?</h2>
+<p>AI Learning Lab builds its own small <b>GPT-style language models</b> from scratch in PyTorch. GPT stands for Generative Pre-trained Transformer. The lab uses the same basic idea of learning to predict the next token. The version numbers 0.1 and 0.2 belong to this project. They have no equivalent OpenAI GPT release.</p>
+<p>Here, one token is one ASCII character. For example, <code>keep</code> takes four tokens. To predict the next character, the model can use the last 128 characters, including spaces and punctuation. It adds its prediction to the text and repeats. This design is called a <b>decoder-only Transformer with causal attention</b>. Each position can use only the characters seen so far.</p>
+<div class="metrics">
+<div class="metric">Version 0.1<b>37,568</b>trainable parameters<br>2 blocks · 2 attention heads per block · 32 values per character embedding</div>
+<div class="metric">Version 0.2<b>840,320</b>trainable parameters<br>4 blocks · 4 attention heads per block · 128 values per character embedding</div>
+</div>
+<p>Parameters are numbers the model adjusts during training. Both versions use a 128-symbol vocabulary. Version 0.1 is useful for inspecting individual calculations. Version 0.2 has more capacity to learn patterns. Both can produce incorrect answers. Neither searches your library when you ask a question.</p>
+<p id="guideSelection"></p>
+</div>
+<h2 style="margin-top:24px">Try your first experiment</h2>
+<div class="grid">
+<div class="card">
+<h2>Teach a new text</h2>
+<ol>
+<li>In <a href="#library">Library</a>, choose <b>New document</b>. Give it a title and collection, such as Shakespeare and Literature. Paste a passage longer than 128 characters or import a plain .txt file. Use straight quotes and plain ASCII. Save changes.</li>
+<li>Choose <b>Start from NULL</b> for a fresh model. To build on Kipling, open <a href="#map">Model map</a>, select the Stories and poems station, choose a saved step and click <b>Create branch</b>. A branch inherits its parent's model version.</li>
+<li>In <a href="#train">Train</a>, check the starting model and choose <b>Library selection</b>. Check the passage you want to teach. Give the new station a name. For a short trial, try 100 additional steps and save every 50 steps under Training settings.</li>
+<li>Click <b>Start training</b>. A step is one update to the model. A checkpoint saves its state at a particular step. Starting at 15,000 and adding 100 ends at 15,100. Open the saved branch when training finishes.</li>
+</ol>
+<p>Saving a library edit leaves existing checkpoints unchanged. Each new run keeps a copy of its training text.</p>
+</div>
+<div class="card">
+<h2>Check what changed</h2>
+<p>In <a href="#test">Test</a>, clear <b>Format as a question and answer</b>. Paste the opening words of your passage and generate a continuation. Repeat with the parent checkpoint and the same prompt. Try an older passage too, to see whether earlier learning held up.</p>
+<p>For questions, enable the formatting option. In Library, use <b>Training Q&amp;A</b> for examples to learn and <b>Test Q&amp;A</b> for separate questions. Use this format with a blank line between pairs.</p>
+<pre class="metric">Q: Where did the train stop?
+A: At the harbor.</pre>
+<p>Choose Lesson 4 in Train to teach the saved pairs along with the lesson's extra questions and reading review. Facts use a separate editor with one statement per line.</p>
+<p><b>Score all steps</b> evaluates the selected run on questions and two built-in poems. For a custom document, try prompts or add related test questions. The lab has no automatic comprehension score for an uploaded document.</p>
+</div>
+</div>
+<div class="card" style="margin-top:20px">
+<h2>Read the scores</h2>
+<p>In <a href="#results">Results</a>, select a second checkpoint under <b>Compare with</b>. Compare the same test sets wherever possible. A dash means no measurement. A zero means the model was scored and got none right.</p>
+<p><b>Training answers</b> count exact answers to practiced questions. <b>Test answers</b> count exact matches on a separate list. A valid paraphrase can miss the expected wording. The original library had 30 test questions. Lesson 4 saved those plus 12 extra tests with the run.</p>
+<p><b>If— and Gunga Din</b> measure next-character accuracy. The scorer supplies the correct preceding text at each position. A high percentage can coexist with mistakes when the model continues from its own predictions.</p>
+<p>For example, the original version 0.2 checkpoint at step 20,000 matched 1,260 of 1,329 practiced answers and 8 of 42 test answers. It learned many examples but struggled when the questions changed.</p>
+<details><summary>Keep, hide or remove a branch</summary>
+<p>Use the map's plus and minus buttons to expand or collapse paths. The station's size includes its descendants. Select a station to see its own size, notes and training history. Archive hides a path. Turn on <b>Show archived</b> to find it again.</p>
+<p>Under <b>Manage disk space</b>, trimming keeps the latest checkpoint and steps used by branches. Deleting one station keeps its children under <b>Parent unavailable</b>. Deleting a branch removes the station and all descendants, including hidden ones. Review the preview carefully. Permanent deletion has no undo in the portal. Library originals, exported PDFs and Git history remain.</p></details>
+<details><summary>Before using private documents</summary><p>The lab has no login. Anyone who can reach the portal can view library text, train models and confirm deletion. Use a trusted network and sample or redacted documents. Training snapshots, reports and exports can retain sensitive text.</p></details>
+</div></section>
+<dialog id="confirm"><h2 id="delTitle"></h2><div id="impact"></div><div class="row"><button id="cancel">Cancel</button><button class="danger" id="permanent">Permanently delete</button></div></dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const size=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB'
+const fmt=n=>n.toLocaleString('en-US'), last=r=>r.steps.at(-1), key=id=>id.split('/')[0]
+let runs={},models={},selected=localStorage.station||'', folded=new Set(), docs,qa,dirty=false,job={},current,watch=false
+const params=new URLSearchParams(location.hash.slice(1))
+if(params.has('parent'))selected=params.get('parent')
+function error(e){$('notice').hidden=false;$('notice').textContent=e.message+'  ×'}
+$('notice').onclick=()=>$('notice').hidden=true
+window.onunhandledrejection=e=>error(e.reason)
+async function api(path,body){
+ const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})
+ const data=await r.json()
+ if(!r.ok)throw Error(data.error||'Request failed')
+ return data
+}
+const manage=body=>api('/map-data',body)
+function label(id){return id?runs[key(id)].name+' · step '+fmt(models[id].step):'NULL · untrained'}
+function options(menu,items,value){
+ menu.replaceChildren(...items.map(([v,t])=>new Option(t,v)))
+ menu.value=value
+}
+async function refresh(prefer){
+ const data=await api('/map-data')
+ runs=data.runs;job=data.job
+ models=Object.fromEntries(Object.values(runs).flatMap(r=>r.steps.map(s=>[s.id,s])))
+ if(prefer&&runs[prefer])selected=last(runs[prefer]).id
+ if(selected&&!models[selected])selected=''
+ if(!('station' in localStorage)&&!selected&&!params.has('parent'))selected=Object.keys(models).reverse().find(id=>!runs[key(id)].archived)||''
+ const list=Object.keys(models).reverse().map(id=>[id,label(id)])
+ options($('selected'),[['',label('')],...list],selected)
+ options($('compare'),[['','Select another saved step'],...list],models[$('compare').value]?$('compare').value:'')
+ choose(selected)
+}
+function choose(id){
+ selected=id;localStorage.station=id;$('selected').value=id
+ for(let k=key(id);runs[k];k=key(runs[k].parent)){
+  if(runs[k].archived)$('archives').checked=true
+  folded.delete(key(runs[k].parent))
+ }
+ $('guideSelection').textContent=id?'Your selection uses version '+runs[key(id)].version+' at step '+fmt(models[id].step)+'.':'NULL starts with random weights. Choose the version under Training settings.'
+ $('parent').textContent='From '+label(id);$('versionLabel').hidden=!!id
+ $('output').textContent=''
+ $('play').href='/playground#'+id;$('quick').href='/knowledge#'+id
+ $('report').href='/experiments#'+key(id)+(id?'?step='+models[id].step:'')
+ $('pdf').hidden=!job.pdfReady
+ $('ask').disabled=!id
+ $('quick').hidden=$('play').hidden=!id
+ document.querySelectorAll('.score').forEach(b=>b.disabled=!id||job.running||watch)
+ tree();detail();results()
+}
+$('selected').onchange=e=>choose(e.target.value)
+$('fresh').onclick=()=>{choose('');location.hash='train'}
+function score(s,m){
+ if(m==='test'||m==='train')return s[m]==null?'—':s[m]+'/'+s[m==='test'?'testing':'training']
+ return s.poems[m]==null?'—':s.poems[m].toFixed(2)+'%'
+}
+function metrics(s){
+ return '<div class="metrics">'+[...$('metric').options].map(o=>'<div class="metric"><small>'+esc(o.text)+'</small><b>'+score(s,o.value)+'</b></div>').join('')+'</div>'
+}
+const children=k=>Object.keys(runs).filter(i=>key(runs[i].parent)===k)
+function branchSize(k){return runs[k].size+children(k).reduce((a,i)=>a+branchSize(i),0)}
+function tree(){
+ const colors=['#067a70','#cb632d','#5363ba','#b04267','#087ca4']
+ function node(k,color){
+  const r=runs[k],s=r&&(key(selected)===k?models[selected]:last(r))
+  const kids=children(k).filter(i=>$('archives').checked||!runs[i].archived)
+  const name=r?r.name+(r.archived?' · archived':''):'NULL'
+  const note=r?'Step '+fmt(s.step)+(r.parent?' · from '+fmt(parseInt(r.parent.split('/')[1])):'')+' · '+size(branchSize(k)):'Fresh weights'
+  return '<li style="--line:'+color+'"><div class="stop"><button class="station '+(key(selected)===k?'selected':'')+'" data-pick="'+esc(s?.id||'')+'"><span>'+esc(name)+'<small>'+note+'</small></span><span class="badge">'+(s?score(s,$('metric').value):'')+'</span></button>'+
+  (kids.length?'<button class="fold" aria-label="Toggle '+esc(name)+'" aria-expanded="'+!folded.has(k)+'" data-fold="'+esc(k)+'">'+(folded.has(k)?'＋':'−')+'</button>':'')+'</div>'+
+  (kids.length&&!folded.has(k)?'<ul>'+kids.reverse().map((i,j)=>node(i,k&&!j?color:colors[j%colors.length])).join('')+'</ul>':'')+'</li>'
+ }
+ const roots=Object.keys(runs).filter(i=>runs[i].parent&&!runs[key(runs[i].parent)]&&($('archives').checked||!runs[i].archived))
+ $('tree').innerHTML='<ul>'+node('','#173743')+'</ul>'+(roots.length?'<b>Parent unavailable</b><ul>'+roots.map(k=>node(k,colors[2])).join('')+'</ul>':'')
+ $('storage').textContent=Object.keys(runs).length+' stations · '+Object.keys(models).length+' saved steps · '+size(Object.values(runs).reduce((a,r)=>a+r.size,0))+' in run folders'
+ $('fold').textContent=folded.size?'Expand all':'Collapse all'
+}
+$('tree').onclick=e=>{
+ const d=e.target.closest('button')?.dataset
+ if(!d)return
+ if('pick' in d){choose(d.pick);if(innerWidth<=800)$('detail').scrollIntoView({behavior:'smooth'})}
+ else{if(folded.has(d.fold))folded.delete(d.fold);else folded.add(d.fold);tree()}
+}
+$('fold').onclick=()=>{folded=folded.size?new Set():new Set(Object.keys(runs));tree()}
+$('metric').onchange=$('archives').onchange=tree
+function detail(){
+ const k=key(selected),r=runs[k]
+ if(!r){$('detail').innerHTML='<h2>NULL</h2><p>Start with fresh weights. Choose a lesson or build your own reading list.</p><a class="btn primary" href="#train">Train a model →</a>';return}
+ const lineage=[]
+ for(let p=r.parent;p;p=runs[key(p)]?.parent)lineage.unshift(models[p]?label(p):'Unavailable · '+p)
+ $('detail').innerHTML='<small>SELECTED STATION · V'+esc(r.version)+'</small><h2>'+esc(r.name)+'</h2><label>Saved checkpoint<select id="step"></select></label>'+
+ metrics(models[selected])+'<div class="row"><a class="btn primary" href="#train">Create branch</a><a class="btn" href="#test">Test</a><a class="btn" href="#results">Compare</a></div>'+
+ '<p>'+esc(r.notes)+'</p><details><summary>History &amp; materials</summary>'+esc(lineage.join(' → ')||'NULL')+'<hr>'+esc(r.texts.join(' · '))+r.sources.map(m=>'<p>'+esc(m.group+' / '+m.title+' · '+m.length+' characters · '+m.version.slice(0,10))+'</p>').join('')+'</details>'+
+ '<details><summary>Rename, notes &amp; archive</summary><label>Name<input id="rename" maxlength="160"></label><label>Notes<textarea id="notes" maxlength="4000"></textarea></label><label><input id="archive" type="checkbox"> Hide this branch on the map</label><button id="edit">Save station</button></details>'+
+ '<hr><small>'+size(r.size)+' this station · '+size(branchSize(k))+' with descendants</small><details><summary class="danger">Manage disk space</summary><p>Preview the files affected before confirming.</p><div class="row"><button data-mode="trim">Trim intermediate steps</button><button data-mode="model">Delete station only</button><button data-mode="branch" class="danger">Delete branch</button></div></details>'
+ options($('step'),[...r.steps].reverse().map(s=>[s.id,'Step '+fmt(s.step)+(s===last(r)?' · latest':'')]),selected)
+ $('step').onchange=e=>choose(e.target.value)
+ $('rename').value=r.name;$('notes').value=r.notes;$('archive').checked=r.archived
+ $('edit').onclick=async()=>{
+  const archived=$('archive').checked
+  await manage({action:'edit',key:k,name:$('rename').value,notes:$('notes').value,archived})
+  if(archived){selected='';$('archives').checked=false}
+  await refresh()
+ }
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>preview(k,b.dataset.mode))
+}
+async function preview(k,mode){
+ const args={key:k,mode},p=await manage({...args,action:'preview'})
+ $('delTitle').textContent=mode==='trim'?'Remove unused steps?':mode==='model'?'Delete this station?':'Delete this entire branch?'
+ $('impact').innerHTML='<p>'+p.names.map(esc).join('<br>')+'</p><p><b>'+p.steps+' checkpoints · '+p.reports+' reports · '+size(p.size)+'</b></p>'+
+ (p.detached.length?'<p>These stations will lose their parent link but remain usable: '+p.detached.map(esc).join(', ')+'</p>':'')+
+ (mode==='trim'?'<p>The latest step, steps used by branches and historical run scores stay.</p>':'')+
+ '<p>Library originals, existing PDFs, Trash and Git history stay. This permanently removes the listed working files. There is no undo in the portal.</p>'
+ $('cancel').onclick=()=>$('confirm').close()
+ $('permanent').onclick=async()=>{
+  $('confirm').close()
+  await manage({...args,action:'delete',token:p.token})
+  await refresh(mode==='trim'?k:null)
+ }
+ $('confirm').showModal()
+}
+function results(){
+ const other=$('compare').value
+ for(const [id,side] of [[selected,'left'],[other,'right']]){
+  const s=models[id]
+  $(side).innerHTML=s?'<h2>'+esc(label(id))+'</h2>'+metrics(s)+(s.overlap?'<p>'+s.overlap+' test prompts overlap training.</p>':''):side==='left'?'Choose a saved model.':''
+ }
+ $('warning').textContent=other&&selected&&models[other].version!==models[selected].version?'Test sets differ or one has no report. Compare question scores with care.':''
+}
+$('compare').onchange=results
+</script>
+<script>
+let editing=''
+function loadItem(id){
+ if(dirty&&!confirm('Discard unsaved library changes?')){$('item').value=editing;return}
+ dirty=false;editing=id;$('item').value=id
+ const doc=docs[id]||qa[id],custom=!id||id.length===32,readonly=!custom&&!qa[id]&&id!=='facts'
+ $('text').value=doc?.text||'';$('text').readOnly=readonly
+ $('fields').hidden=!custom;$('title').value=doc?.title||'';$('group').value=doc?.group||'Documents'
+ $('save').hidden=readonly;$('copy').hidden=!readonly;$('upload').hidden=!custom
+ $('saved').textContent=''
+ $('hint').textContent=qa[id]?'Use Q: and A: pairs, one per line. Leave a blank line between pairs.':id==='facts'?'One statement per line.':readonly?'Built-in text. Make a copy to edit it.':'Paste text or import a .txt file.'
+}
+async function library(id='facts'){
+ const data=await Promise.all([api('/materials'),api('/library')])
+ docs=data[0];qa=data[1]
+ const entries=Object.entries(docs).sort((a,b)=>a[1].group.localeCompare(b[1].group))
+ options($('item'),[['','New document'],['training','Training Q&A'],['testing','Test Q&A'],...entries.map(([k,d])=>[k,d.group+' / '+d.title])],id)
+ $('groups').replaceChildren(...[...new Set(['Literature','News','Contracts',...entries.map(([,d])=>d.group)])].map(g=>new Option(g,g)))
+ const checked=new Set([...document.querySelectorAll('#choices :checked')].map(e=>e.value))
+ $('choices').innerHTML=entries.map(([k,d])=>'<label><input type="checkbox" value="'+esc(k)+'" '+(checked.has(k)?'checked':'')+'> '+esc(d.group+' / '+d.title)+' <small>· '+fmt(d.text.length)+' chars</small></label>').join('')
+ loadItem(id)
+}
+$('item').onchange=e=>loadItem(e.target.value)
+$('newdoc').onclick=()=>loadItem('')
+$('copy').onclick=()=>{
+ const d=docs[editing];loadItem('');$('title').value=d.title;$('text').value=d.text;dirty=true
+}
+$('library').oninput=e=>{if(e.target.id!=='item'){dirty=true;$('saved').textContent='Unsaved changes'}}
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+$('file').onchange=async e=>{
+ const f=e.target.files[0]
+ if(!f)return
+ if($('text').value&&!confirm('Replace this editor’s text with the file?'))return
+ $('text').value=await f.text()
+ if(!$('title').value)$('title').value=f.name.replace(/\.txt$/i,'')
+ e.target.value='';dirty=true
+}
+$('save').onclick=async()=>{
+ const id=editing,body={text:$('text').value,version:(docs[id]||qa[id])?.version,action:'save'}
+ let target=id
+ if(qa[id])await api('/library',{...body,key:id})
+ else if(id==='facts')await api('/facts',body)
+ else target=(await manage({...body,id,title:$('title').value,group:$('group').value})).id
+ dirty=false;await library(target);$('saved').textContent='Saved'
+ if(target.length===32)$('choices').querySelector('[value="'+target+'"]').checked=true
+}
+$('source').onchange=()=>{
+ const lesson=$('source').value
+ $('choices').hidden=!!lesson
+ $('lessonInfo').textContent=lesson==='answers'?'Uses saved training pairs, extra lesson questions and reading review. Freezes the test set.':lesson?'Uses the guided course recipe.':'Select one or more texts totaling over 128 characters.'
+}
+$('source').onchange()
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ if(dirty)throw Error('Save or discard your library edits before training.')
+ const lesson=$('source').value
+ const options={parent:selected,name:$('name').value,lesson,texts:[],steps:+$('steps').value,batch:+$('batch').value,interval:+$('interval').value,rate:+$('rate').value}
+ if(!selected)options.version=$('version').value
+ const body={action:'start',options,factsVersion:docs.facts.version}
+ if(!lesson)body.materials=Object.fromEntries([...document.querySelectorAll('#choices :checked')].map(c=>[c.value,docs[c.value].version]))
+ $('start').disabled=true
+ try{statusView(await api('/training',body));window.scrollTo(0,0)}catch(err){$('start').disabled=false;throw err}
+}
+function statusView(s){
+ current=s
+ const busy=['Starting','Running','Paused','Evaluating'].includes(s.status)
+ $('start').disabled=busy||job.running
+ const p=$('progress')
+ p.hidden=!s.run&&!job.running
+ if(p.hidden)return
+ const done=s.step-s.initial,eta=done>0?Math.ceil(s.elapsed*(s.target-s.step)/done):null
+ p.innerHTML=(job.running?'<b>Building report…</b> ':'')+(s.run?
+ '<b>'+esc(s.settings.name)+' · '+esc(s.status)+'</b> '+(s.target?fmt(s.step)+' / '+fmt(s.target)+' · last saved '+fmt(s.saved.at(-1))+(eta?' · about '+eta+'s left':'')+'<progress max="'+(s.target-s.initial)+'" value="'+done+'"></progress>':'')+
+ (s.error?'<p>'+esc(s.error)+'</p>':'')+(busy&&s.status!=='Evaluating'?'<button id="pause">'+(s.status==='Paused'?'Resume':'Pause')+'</button> <button id="stop">Stop and save</button>':!busy&&s.saved?.length?'<button id="openRun">Open saved branch</button>':''):'')
+ for(const id of ['pause','stop'])if($(id))$(id).onclick=async()=>statusView(await api('/training',{action:id==='pause'&&s.status==='Paused'?'resume':id,run:s.run}))
+ if($('openRun'))$('openRun').onclick=async()=>{await refresh(s.run);location.hash='map'}
+ if(watch&&!busy)refresh()
+ document.querySelectorAll('.score').forEach(b=>b.disabled=!selected||job.running||busy)
+ watch=busy
+}
+async function poll(){
+ try{
+  if(job.running){
+   job=await api('/experiment-status')
+   if(!job.running){await refresh();if(job.failed)error(Error('Report failed. Check Results.'))}
+  }
+  statusView(await api('/status'))
+ }finally{setTimeout(poll,3000)}
+}
+$('ask').onclick=async()=>{
+ const prompt=$('prompt').value.trim(),id=selected,question=$('qa').checked
+ if(!prompt)throw Error('Enter a prompt.')
+ $('ask').disabled=true;$('output').textContent='Generating…'
+ try{
+  const r=await api('/generate',{checkpoint:id,prompt:question?'Q: '+prompt+'\nA: ':prompt,count:64,temperature:0})
+  if(id===selected)$('output').textContent=question?r.output.split('\n')[0]||'(Empty answer)':r.output
+ }finally{$('ask').disabled=!selected}
+}
+document.querySelectorAll('.score').forEach(b=>b.onclick=async()=>{
+ job=await api('/experiment-data',{action:'evaluate',key:key(selected)})
+ document.querySelectorAll('.score').forEach(x=>x.disabled=true)
+ statusView(current||{})
+})
+function navigate(){
+ const page=['map','library','train','test','results','guide'].includes(location.hash.slice(1))?location.hash.slice(1):location.pathname==='/training'?'train':'map'
+ document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==page)
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+page))
+ $('notice').hidden=true
+ window.scrollTo(0,0)
+}
+window.onhashchange=navigate
+navigate()
+$('form').inert=$('library').inert=true
+Promise.all([refresh(),library()]).then(()=>{
+ $('form').inert=$('library').inert=false
+ poll()
+})
+</script></html>

@@ -32,3 +32,4 @@ checkpoints/*/stop
 # Locally generated report archive
 /AI-Learning-Lab-reports.pdf
 /.pdf-progress.json
+/knowledge/documents/

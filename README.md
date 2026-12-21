@@ -1,6 +1,6 @@
 # AI Learning Lab
 
-[December 17 session log and next experiment](SESSION-2026-12-17.md)
+[Latest session and next to-do list · December 20](SESSION-2026-12-20.md) · [December 18](SESSION-2026-12-18.md) · [December 17](SESSION-2026-12-17.md)
 
 Build and inspect a small character-level transformer on a CPU with PyTorch.
 The lab includes four training runs using Rudyard Kipling’s *If—* and
@@ -33,6 +33,42 @@ To train from the terminal, running `.venv/bin/python train.py` starts a
 fresh training run in a new timestamped directory. Refocus the playground to
 discover new checkpoints. Training saves model weights, optimizer state, CPU random state and step
 number alongside the architecture configuration.
+
+## User guide
+
+Open the [portal user guide](http://127.0.0.1:8765/#guide) for a first experiment,
+model selection, branching, test scores and storage controls. These are custom
+GPT-style, decoder-only Transformers trained from scratch. Version 0.1 has
+37,568 trainable parameters and version 0.2 has 840,320. Both predict one
+ASCII character at a time using up to 128 characters of context. The numbers
+identify lab architectures and have no corresponding OpenAI GPT release.
+
+## Model map
+
+Open [Model map](http://127.0.0.1:8765/) and select a station and saved step.
+**Create branch** uses exactly those weights. **Start from NULL** begins with
+fresh weights. Only **Start training** launches a new run. The original
+[guided course](http://127.0.0.1:8765/course) and
+[token playground](http://127.0.0.1:8765/playground) remain available.
+
+Use **Library** for facts, question sets and ASCII documents. Import plain
+text or paste it, name its collection, and save. Built-in texts can be
+copied for editing. In **Train**, select one or more texts totaling more
+than 128 characters or choose a course lesson. The run stores a snapshot
+of the selected text and its source versions. **Test** tries prompts or
+scores the run. **Results** compares individual steps.
+
+Archiving hides a branch on the map. Use **Show archived** to restore it.
+Under **Manage disk space**, preview permanent removal of one station, its
+whole branch, or intermediate checkpoints. Trimming keeps branch points,
+the last step and historical report scores. Deleting only a parent leaves
+its children under **Parent unavailable**. Library originals, Git history,
+Trash and saved PDF exports remain. Sizes count file contents before deletion.
+
+The server has no login. Anyone who can access the portal can read documents,
+start training and confirm permanent deletion. Use a trusted network only.
+New documents are ignored by Git, but run snapshots and reports can include
+their contents. Review changes before committing or sharing.
 
 ## Two experiments
 
@@ -94,7 +130,7 @@ excludes temporary work, allocator overhead and browser storage.
 
 ## Train from the original poem in your browser
 
-1. Start the server and open [Training Lab](http://127.0.0.1:8765/training)
+1. Start the server and open [Training Lab](http://127.0.0.1:8765/course)
    in a new tab from the playground. No checkpoint is required to start.
 2. Choose **Restore original If— settings**. Check that the starting model
    is New model, seed 42, and only If— is checked. The defaults are 2,000
@@ -227,7 +263,7 @@ cleans up menus without freeing storage. Refresh other open tabs after changes.
 
 ## Train a model with the four lessons
 
-Open [Train a model](http://127.0.0.1:8765/training), select **New model**,
+Open [Train a model](http://127.0.0.1:8765/course), select **New model**,
 **Version 0.2** and **1. English**, then click **Start training**.
 After each completed lesson, choose **Continue to** and click **Start training**
 again. You can also choose **Continue a saved model**, select its last saved

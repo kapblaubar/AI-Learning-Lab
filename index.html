@@ -11,7 +11,7 @@ textarea,pre{font:21px/1.55 Georgia;width:100%;box-sizing:border-box;white-space
 button{cursor:pointer}button:first-child{background:#165649;color:white}button:disabled{opacity:.5}
 pre{border-left:3px solid #c68545;padding-left:18px}span{color:#984510}
 </style>
-<nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><a href="/training" target="_blank" rel="noopener" style="float:right;background:#165649;color:white;padding:10px;border-radius:7px">Train a model ↗</a><a style="color:inherit" href="/evaluation" target="_blank" rel="noopener">Test poems ↗</a> <a style="color:inherit" href="/knowledge" target="_blank" rel="noopener">Questions & answers ↗</a> <a style="color:inherit" href="/experiments" target="_blank" rel="noopener">Results ↗</a></nav>
+<nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><a style="color:inherit" href="/#map">Model map</a> <a href="/training" target="_blank" rel="noopener" style="float:right;background:#165649;color:white;padding:10px;border-radius:7px">Train a model ↗</a><a style="color:inherit" href="/evaluation" target="_blank" rel="noopener">Test poems ↗</a> <a style="color:inherit" href="/knowledge" target="_blank" rel="noopener">Questions & answers ↗</a> <a style="color:inherit" href="/experiments" target="_blank" rel="noopener">Results ↗</a></nav>
 <small>AI LEARNING LAB &nbsp; / &nbsp; RUDYARD KIPLING</small>
 <h1>Playground</h1>
 Try a poem here. To check what the model learned, open <a href="/experiments" style="color:inherit">Results</a>. To ask questions, use <a href="/knowledge" style="color:inherit">Questions &amp; answers</a>.
@@ -188,7 +188,7 @@ async function refreshModels(){
  comparison.replaceChildren(...data.texts.map(t=>new Option(data.titles[t],t)))
  if(data.texts.includes(old))comparison.value=old
  const menu=el('model')
- const previous=menu.value
+ const previous=menu.value||decodeURIComponent(location.hash.slice(1))
  menu.replaceChildren()
  files.reverse().forEach(f=>{
   const [run,file]=f.split('/')

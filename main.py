@@ -4,6 +4,7 @@ import os
 import selectors
 import sys
 import subprocess
+import portal
 import knowledge
 import lab_reports
 from evaluate import REPORTS
@@ -67,7 +68,8 @@ def training_command(body):
         if body['options'].get('lesson') in ('facts','reading','answers') and 'factsVersion' in body:
             if body['factsVersion'] != lessons.fact_library()['version']:
                 raise ValueError('Facts changed. Refresh the page to review them before training.')
-        run = prepare(body['options'], qa=qa)
+        materials = portal.snapshot(body['materials']) if 'materials' in body else None
+        run = prepare(body['options'], qa=qa, materials=materials)
         with (run / 'worker.log').open('w') as log:
             worker = subprocess.Popen([sys.executable, str(ROOT / 'train.py'), str(run)],
                                       stdout=log, stderr=subprocess.STDOUT)
@@ -269,7 +271,13 @@ class Playground(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path == '/models':
+        if self.path in ('/', '/training'):
+            self.reply((ROOT/'portal.html').read_text(), mime='text/html')
+        elif self.path == '/map-data':
+            self.reply(dict(runs=portal.catalog(), job=experiment_status()))
+        elif self.path == '/materials':
+            self.reply(portal.materials())
+        elif self.path == '/models':
             self.reply(list(checkpoints()))
         elif self.path == '/experiments':
             self.reply((ROOT / 'experiments.html').read_text(), mime='text/html')
@@ -292,7 +300,7 @@ class Playground(BaseHTTPRequestHandler):
             self.reply((ROOT / 'knowledge.html').read_text(), mime='text/html')
         elif self.path == '/library':
             self.reply(knowledge.library())
-        elif self.path == '/training':
+        elif self.path == '/course':
             self.reply((ROOT / 'training.html').read_text(), mime='text/html')
         elif self.path == '/evaluation':
             self.reply((ROOT / 'evaluation.html').read_text(), mime='text/html')
@@ -314,7 +322,7 @@ class Playground(BaseHTTPRequestHandler):
                            if 'Knowledge Lab' in runs[path.parent.name]['texts']), default=None)
             self.reply(dict(facts=lessons.fact_library(), lessons=lessons.TITLES, lastQA=last_qa, base=BASE, texts=texts, titles={n: text_title(n) for n in texts},
                             models=list(files), runs=runs))
-        elif self.path == '/':
+        elif self.path == '/playground':
             self.reply((ROOT / 'index.html').read_text(), mime='text/html')
         else:
             self.send_error(404)
@@ -322,11 +330,20 @@ class Playground(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             size = int(self.headers.get('Content-Length', '0'))
-            if self.path in ('/training', '/library', '/experiment-data', '/facts') and 0 < size <= 2000000:
+            if self.path in ('/map-data', '/training', '/library', '/experiment-data', '/facts') and 0 < size <= 2000000:
                 if (self.headers.get('Content-Type') != 'application/json' or
                         self.headers.get('Origin') not in ALLOWED_ORIGINS):
                     return self.send_error(403)
                 body = json.loads(self.rfile.read(size))
+                if self.path == '/map-data':
+                    global active
+                    if body['action'] in ('preview','delete') and any(
+                            p and p.poll() is None for p in (worker, evaluator, report_worker)):
+                        raise ValueError('Wait for training, testing and report jobs to finish.')
+                    result = portal.manage(body)
+                    if active and not active.exists():
+                        active = None
+                    return self.reply(result)
                 if self.path == '/facts':
                     return self.reply(lessons.save_facts(body))
                 if self.path == '/experiment-data':
@@ -337,7 +354,7 @@ class Playground(BaseHTTPRequestHandler):
             if self.path != '/generate' or not 0 < size <= 65536:
                 raise ValueError('Invalid request')
             self.reply(generate(**json.loads(self.rfile.read(size))))
-        except (ValueError, KeyError, TypeError, AttributeError) as error:
+        except (ValueError, KeyError, TypeError, AttributeError, OSError) as error:
             self.reply(dict(error=str(error)), 400)
 
 
