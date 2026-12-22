@@ -3,10 +3,8 @@
 <title>Model map · AI Learning Lab</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#152d36;font:15px/1.5 system-ui,sans-serif}
-header{background:#112f39;color:white}main,.bar{max-width:1290px;margin:auto;padding:22px 4%}
-.bar,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.bar{justify-content:space-between;padding-block:16px}
-.logo{font-size:18px;letter-spacing:-.4px}.logo:before{content:'◉';margin-right:10px;color:#65ddba}
-nav a{color:#cae2e4;text-decoration:none;padding:7px 12px;border-radius:7px}nav a.active{background:#32535c;color:white}
+main{max-width:1290px;margin:auto;padding:22px 4%}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 h1,h2,h3,p{margin:0 0 14px}h1{font-size:32px;letter-spacing:-1px}h2{font-size:21px;line-height:1.25}
 small,.muted,label{color:#526973}small{font-size:13px}b,summary{font-weight:650}
 a{color:#00685d}button,input,textarea,select,.btn{font:inherit;padding:9px 12px;border:1px solid #c8d5d6;border-radius:8px;background:white;color:inherit;max-width:100%;min-width:0}
@@ -36,28 +34,88 @@ ul{list-style:none;margin:0;padding-left:26px}#tree>ul{padding:0;min-width:315px
 details{margin-top:12px}summary{color:#13695c}details[open] summary{margin-bottom:12px}
 #choices{max-height:350px;overflow:auto}#choices label{padding:8px;border-bottom:1px solid #edf2f2;margin:0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}.wide{width:100%}
-@media(max-width:800px){.grid{grid-template-columns:100%}.card{padding:15px}aside{position:static}main{padding:15px 3%}nav{gap:0}nav a{padding:7px}#tree{max-height:48vh;padding:3px}ul{padding-left:18px}.bar{gap:5px}input,select,textarea{font-size:16px}.row{gap:7px}h1{font-size:26px}}
+@media(max-width:800px){.grid{grid-template-columns:100%}.card{padding:15px}aside{position:static}main{padding:15px 3%}#tree{max-height:48vh;padding:3px}ul{padding-left:18px}input,select,textarea{font-size:16px}.row{gap:7px}h1{font-size:26px}}
 #guide li{margin-bottom:12px}#guide ol{padding-left:22px}#guide .metric{overflow-wrap:anywhere}
+#learn .card{overflow-wrap:anywhere}#learn h3,#learn p,#learn li{margin:14px 0}
+#learn table{width:100%;border-collapse:collapse;font-size:14px}
+#learn td,#learn th{text-align:right;padding:8px 3px;border-bottom:1px solid #dce7e5}
+#learn tr>:first-child{text-align:left}
+.tokens{display:flex;overflow-x:auto;gap:6px;text-align:center;font:16px/1.6 monospace}
+.tokens span{flex:1;background:#eef4f4;padding:6px;border-radius:8px}
+.tokens span:last-child{background:#12685f;color:white}
+.candidate{display:grid;grid-template-columns:4em 1fr 4.5em;align-items:center;gap:6px}
+.candidate progress{min-width:0}
+#embedding,#attentionExample,#blockExample,#scoreExample,#preview{background:#eef6f4;border-left:3px solid #007565;padding:12px;margin:12px 0;font-variant-numeric:tabular-nums}
+#learn div:empty{display:none}
+#beforeAfter table{width:100%;border-collapse:collapse;margin:12px 0}
+#beforeAfter td,#beforeAfter th{padding:8px 4px;border-bottom:1px solid #c8d5d6;text-align:right}
+#beforeAfter tr>:first-child{text-align:left}
+#beforeAfter .metric{margin:12px 0}
+#correctionSettings{margin:14px 0}
+#suites .card{margin-bottom:16px}
+#suites .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr))}
+#suites select{max-width:100%}
+#suites .metric{margin-bottom:10px}
+#teach textarea,#suites textarea{font-family:monospace}
+#stationBar{background:white;border:1px solid #dbe3e3;padding:14px;border-radius:12px;margin-bottom:16px}
+#stationBar b{overflow-wrap:anywhere}
+.route{list-style:none;padding:0 0 0 6px;margin:8px 0 18px}
+.route li{position:relative;padding:0 0 16px 24px;overflow-wrap:anywhere}
+.route li:last-child{padding-bottom:0}
+.route li:before{content:"";position:absolute;left:0;top:4px;border:4px solid #007565;background:white;height:8px;width:8px;border-radius:50%;z-index:1}
+.route li:not(:last-child):after{content:"";position:absolute;left:6px;top:12px;height:100%;border-left:4px solid #007565}
+.route li:last-child:before{background:#007565}
+.route small{display:block}
+.route a{font-weight:600}
+#suiteResults:empty{display:none}
+#suites .row select{flex:1}
+#mapOptions{margin:0 0 12px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0;position:relative}
+.actions details{margin:0}
+.actions summary,.actions .btn{padding:10px 4px;text-align:center;color:white;background:#007565;border:0;border-radius:8px}
+.actions summary:hover,.actions .btn:hover,.actions details[open] summary{background:#11534e;color:white}
+.actions details div{position:absolute;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px 16px}
+.actions:has(details[open]){padding-bottom:64px}
+#detail h2{margin:8px 0}
+#detail select{width:100%}
+#stationBar .row{margin:0}
+#suites details>.row{margin-top:12px}
+@media(max-width:550px){#tree ul{padding-left:12px}#tree>ul{min-width:0;padding-left:0}.station{overflow-wrap:anywhere;padding:7px;gap:5px}.station .badge:empty{display:none}}
+#suites .row{gap:8px}
+#trainingLine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;margin-bottom:16px;padding:15px 0;background:#112f39;border-radius:12px}
+#trainingLine:before{content:"";position:absolute;top:25px;height:4px;left:16.666%;right:16.666%;background:#65ddba}
+#trainingLine a{position:relative;text-align:center;text-decoration:none;font-weight:650;color:white;padding:28px 4px 0}
+#trainingLine a:before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:4px;width:10px;height:10px;border:3px solid #65ddba;background:#112f39;border-radius:50%}
+#trainingLine a:hover:before{background:#65ddba}
+#trainingLine a[aria-current]{color:#ffda86}
+#trainingLine a[aria-current]:before{background:#ffda86;border-color:#112f39;box-shadow:0 0 0 3px #ffda86}
+#trainingLine small{display:block;color:#cae2e4;font-weight:400}
+@media(max-width:600px){#trainingLine a{font-size:13px}#trainingLine small{display:none}}
+#comparisonHint{overflow-wrap:anywhere}
 </style>
-<header><div class="bar"><b class="logo">AI Learning Lab</b><nav>
-<a href="#map">Model map</a><a href="#library">Library</a><a href="#train">Train</a><a href="#test">Test</a><a href="#results">Results</a>
-<a href="#guide">User guide</a></nav></div></header>
+<!-- navigation -->
 <main>
 <div id="notice" hidden role="alert"></div>
-<div class="row"><b>Selected model</b><select aria-label="Selected model" id="selected"></select><button id="fresh">Start from NULL</button></div>
+<nav id="trainingLine" aria-label="Training stations" hidden>
+<a href="#train">Train Materials<small>Train on text</small></a>
+<a href="#teach">Teach Q&amp;A<small>Teach a trained model to answer questions</small></a>
+<a href="#library">Knowledge Library<small>Add or edit materials anytime</small></a>
+</nav>
+<div id="stationBar" hidden><div class="row spread"><b id="stationName"></b><a href="#map">Choose model</a></div>
+<details><summary>Switch to a saved checkpoint</summary><select aria-label="Selected model" id="selected"></select></details></div>
 <div id="progress" class="card" hidden></div>
 <section id="map">
-<div class="row spread"><h1>Model map</h1><small id="storage"></small></div>
+<div class="row spread"><h1>Model map</h1><small id="storage"></small></div><p>Create a new model or choose a saved model to train, test or interact with. Each new lesson adds a connected station. Your starting point stays available.</p>
 <div class="grid">
 <div class="card">
-<div class="row spread"><select aria-label="Station score" id="metric"><option value="test">Test answers</option><option value="train">Training answers</option><option value="if.txt">If—</option><option value="gunga_din.txt">Gunga Din</option></select>
-<button id="fold">Collapse all</button><label><input type="checkbox" id="archives"> Show archived</label></div>
+<details id="mapOptions"><summary>Map options</summary><div class="row spread"><select aria-label="Station score" id="metric"><option value="test">Test answers</option><option value="train">Training answers</option><option value="if.txt">If—</option><option value="gunga_din.txt">Gunga Din</option></select>
+<button id="fold">Collapse all</button><label><input type="checkbox" id="archives"> Show archived</label></div></details>
 <div id="tree"></div>
 <small>Each line follows a training path. Scores use the last saved step unless you select an earlier one.</small>
 </div>
 <aside class="card" id="detail"></aside>
 </div></section>
-<section hidden id="library"><h1>Knowledge library</h1>
+<section hidden id="library"><h1>Knowledge Library</h1><p>Saving updates the library for future lessons. To teach these changes, select the material in Train and start a branch. Saved models keep their original weights.</p>
 <div class="grid"><div class="card">
 <div class="row"><select aria-label="Library item" id="item"></select><button id="newdoc">+ New document</button></div>
 <div id="fields"><label>Document title<input id="title" maxlength="80"></label><label>Collection<input id="group" list="groups" maxlength="80"></label><datalist id="groups"></datalist></div>
@@ -67,29 +125,80 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}.wide{width:100%}
 <div class="row"><button id="save" class="primary">Save changes</button><button id="copy">Make editable copy</button><small id="saved"></small></div></div>
 <div class="card"><h2>Reuse materials across branches</h2><p>Paste stories, poems, news articles or contracts. Type a new collection name to group related texts. The character model reads plain ASCII with straight quotes. Keep each upload under 2 MB.</p><p>Saving changes affects future runs. Each saved model keeps its own training snapshot.</p><a class="btn" href="#train">Choose training materials →</a></div>
 </div></section>
-<section hidden id="train"><h1>Train a branch</h1><form id="form" class="grid">
+<section hidden id="train"><h1 id="trainHeading">Train a branch</h1><form id="form" class="grid">
 <div class="card"><h2>Training materials</h2><label>Source<select id="source"><option value="">Library selection</option><option value="english">Lesson 1 · English</option><option value="facts">Lesson 2 · Facts + English</option><option value="reading">Lesson 3 · Stories, poems + earlier lessons</option><option value="answers">Lesson 4 · Q&amp;A + reading review</option></select></label>
 <div id="choices"></div><p id="lessonInfo"></p><a href="#library">Edit library →</a></div>
-<div class="card"><h2 id="parent"></h2><p>Training saves a new station. The original checkpoint stays available.</p>
+<div class="card"><h2 id="parent"></h2><p id="trainingNote"></p>
 <label>New station name<input id="name" required maxlength="64" placeholder="e.g. Shakespeare · first pass"></label>
-<label>Additional training steps<input id="steps" type="number" min="1" max="20000" value="2000" required></label>
-<details><summary>Training settings</summary>
-<label id="versionLabel">Model version<select id="version"><option>0.2</option><option>0.1</option></select></label>
-<label>Learning rate<input id="rate" type="number" step="any" value="0.0005" required></label>
-<label>Batch size<input id="batch" type="number" value="8" required></label>
-<label>Save every N steps<input id="interval" type="number" value="500" required></label></details>
+<label>Training steps<input id="steps" type="number" min="1" max="20000" value="2000" required></label>
+<small>One step updates the weights once. Adding 500 steps to step 2,000 takes you to 2,500.</small><details><summary>Training settings</summary>
+<label id="versionLabel">Model version<select id="version"><option>0.2</option><option>0.1</option></select></label><small>Version 0.1 is smaller for exploring calculations. Version 0.2 has more weights to learn patterns.</small>
+<label>Learning rate<input id="rate" type="number" step="any" value="0.0005" required></label><small>Controls the size of updates. Large values can make learning unstable. Small values can take more steps.</small>
+<label>Batch size<input id="batch" type="number" value="8" required></label><small>Examples per update. Larger batches average more examples and use more memory.</small>
+<label>Save every N steps<input id="interval" type="number" value="500" required></label><small>Smaller intervals give more comparison points and use more disk space. The final step is saved too.</small></details>
 <hr><button class="primary" id="start">Start training</button> <a href="/course">Guided course ↗</a></div></form></section>
-<section hidden id="test"><h1>Test the selected step</h1><div class="grid">
+<section hidden id="teach">
+<h1>Teach Q&amp;A</h1>
+<p id="teachFirst" hidden>Start with <a href="#train">Train Materials</a> to train on text, or <a href="#map">choose a trained model</a>. You can prepare questions here while you wait.</p>
+<div class="card">
+<label>Saved training set<select id="lessonList"></select></label>
+<div class="row"><button id="lessonEdit" aria-controls="lessonEditor">Edit training set</button><button id="lessonNew">New training set</button><small id="lessonCount"></small></div>
+<div id="lessonEditor">
+<label>Training set name<input id="lessonName" maxlength="60" placeholder="e.g. Washington State"></label>
+<label>Training questions and answers
+<textarea id="lessonPairs" rows="10" placeholder="Q: What is the capital of Washington State?&#10;A: Olympia."></textarea></label>
+<p>Use one Q: line and one A: line per pair. Each pair can contain up to 128 ASCII characters including the labels. Use each question once.</p>
+<div class="row"><button id="lessonSave">Save training set</button><button id="lessonExample">Load example</button></div>
+</div><hr>
+<ol class="route" id="suiteRoute"></ol>
+<details><summary>Training settings</summary>
+<label>Additional steps<input type="number" id="suiteSteps" min="1" max="20000" value="10"></label>
+<label>Save every N steps<input type="number" id="suiteInterval" min="1" max="20000" value="5"></label>
+<label>Learning rate<input type="number" id="suiteRate" step="any" value="0.000025"></label>
+<label>Batch size<input type="number" id="suiteBatch" min="1" max="32" value="8"></label>
+</details>
+<p>Training creates a new station and keeps the original checkpoint available.</p>
+<button class="primary" id="suiteTrain">Train next station</button>
+<p id="lessonState" role="status"></p>
+</div></section>
+<section hidden id="suites">
+<h1 id="suiteHeading">Regression tests</h1>
+<p id="suiteIntro">Run the same questions on two saved models. A regression is an answer the earlier model got right and the selected model missed.</p>
+<div class="card">
+<label>Saved test<select id="suiteList"></select></label>
+<div class="row"><button id="suiteEditButton" aria-controls="suiteEditor">Edit test</button><button id="suiteNew">New test</button><small id="suiteCount"></small></div>
+
+<div id="suiteEditor" hidden>
+<label>Test name<input id="suiteName" maxlength="60" placeholder="e.g. Music and history"></label>
+<p>Use one Q: line and one A: line per pair. Each pair must fit 128 ASCII characters including the labels. Use fresh wording to check how well the model handles unfamiliar questions.</p>
+<label>Test questions and expected answers<textarea id="suiteTests" rows="10" placeholder="Q: Which city is Washington State's capital?&#10;A: Olympia."></textarea></label>
+<div class="row"><button id="suiteSave">Save version</button><button id="suiteExample">Load example</button></div>
+</div><hr>
+<div id="testPair">
+<label>Compare selected model with<select id="suiteBase"></select></label>
+<p id="comparisonHint" class="muted"></p>
+<button class="primary" id="suiteRun">Run regression test</button>
+<p><small>Both models answer at zero randomness. Testing saves results and leaves the models unchanged.</small></p>
+</div>
+<small id="suiteState" role="status"></small>
+</div>
+<div class="card"><details id="historyDrawer"><summary>Previous tests</summary><label>Saved results for this version<select id="suiteHistory"></select></label></details>
+<p id="suiteStatus" role="status"></p><div id="suiteResults"></div></div>
+</section>
+<section hidden id="test"><h1>Quick test</h1><button hidden id="verifyCorrection">Check correction results</button><div class="card" id="correctionResults" hidden></div><div class="grid">
 <div class="card"><h2>Try a prompt</h2><label>Question or passage<textarea rows="4" id="prompt">Where did Gunga Din serve?</textarea></label>
 <label><input type="checkbox" id="qa" checked> Format as a question and answer</label>
-<button id="ask" class="primary">Generate answer</button> <a id="play">Inspect tokens ↗</a><pre id="output"></pre></div>
-<div class="card"><h2>Measure performance</h2><p>Check answers against expected text, or score every saved step on questions and both poems.</p><div class="row"><a class="btn" id="quick">Test answers ↗</a><button class="score">Score all steps</button></div><a href="#results">View results →</a></div>
+<details><summary>What will the model see?</summary><p>Use the checkbox for a question. Clear it to continue a passage. The preview includes the Q and A labels when enabled.</p><pre id="preview"></pre>
+<p>Generate picks the highest scoring character up to 64 times. In question mode you see only the first line. This leaves the model unchanged. Inspect tokens opens Interact with this checkpoint and a blank prompt.</p>
+<a href="#learn">Follow one prediction step by step →</a></details><hr>
+<button id="ask" class="primary">Generate answer</button> <a id="play">Inspect tokens ↗</a><pre id="output"></pre><div id="diagnosis" aria-live="polite"></div></div>
+<div class="card"><h2>Measure performance</h2><p><a href="#suites">Create or rerun a Q&amp;A regression test →</a></p><p>Test answers checks questions against expected text. Score all steps runs questions and both poems for every checkpoint in this station. It uses CPU time and saves a report without changing the weights.</p><div class="row"><a class="btn" id="quick">Test answers ↗</a><button class="score">Score all steps</button></div><a href="#results">View results →</a></div>
 </div></section>
-<section hidden id="results"><h1>Compare results</h1><div class="grid"><div class="card" id="left"></div><div class="card"><label>Compare with<select id="compare"></select></label><div id="right"></div></div></div>
+<section hidden id="results"><h1>Compare results</h1><p>Choose a second step to see saved scores side by side. Check that both used the same questions. <a href="#learn">Learn how to interpret a change in scores</a>.</p><div class="grid"><div class="card" id="left"></div><div class="card"><label>Compare with<select id="compare"></select></label><div id="right"></div></div></div>
 <div class="card"><p id="warning"></p><p>Training answers measure recall. Test answers count exact matches on the test set. Lesson 4 freezes 12 extra questions alongside the original 30. Other runs may use the current test library. Poem scores measure next-character accuracy. A dash means no measurement.</p>
 <div class="row"><button class="score">Score all steps</button><a id="report">Detailed reports ↗</a><a href="/experiments#manage">Manage reports ↗</a><a id="pdf" href="/reports.pdf" download>Download latest PDF</a></div></div></section>
 <section hidden id="guide">
-<h1>User guide</h1>
+<h1>User guide</h1><p>Curious how a prediction works? Try the <a href="#learn">Learning guide</a>.</p>
 <div class="card">
 <h2>What kind of GPT is this?</h2>
 <p>AI Learning Lab builds its own small <b>GPT-style language models</b> from scratch in PyTorch. GPT stands for Generative Pre-trained Transformer. The lab uses the same basic idea of learning to predict the next token. The version numbers 0.1 and 0.2 belong to this project. They have no equivalent OpenAI GPT release.</p>
@@ -107,7 +216,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}.wide{width:100%}
 <h2>Teach a new text</h2>
 <ol>
 <li>In <a href="#library">Library</a>, choose <b>New document</b>. Give it a title and collection, such as Shakespeare and Literature. Paste a passage longer than 128 characters or import a plain .txt file. Use straight quotes and plain ASCII. Save changes.</li>
-<li>Choose <b>Start from NULL</b> for a fresh model. To build on Kipling, open <a href="#map">Model map</a>, select the Stories and poems station, choose a saved step and click <b>Create branch</b>. A branch inherits its parent's model version.</li>
+<li>Choose <b>Create new model</b> on the map for a fresh model. To build on Kipling, open <a href="#map">Model map</a>, select the Stories and poems station, choose a saved step and choose <b>Train</b> then <b>Train Materials</b>. A branch inherits its parent's model version.</li>
 <li>In <a href="#train">Train</a>, check the starting model and choose <b>Library selection</b>. Check the passage you want to teach. Give the new station a name. For a short trial, try 100 additional steps and save every 50 steps under Training settings.</li>
 <li>Click <b>Start training</b>. A step is one update to the model. A checkpoint saves its state at a particular step. Starting at 15,000 and adding 100 ends at 15,100. Open the saved branch when training finishes.</li>
 </ol>
@@ -131,9 +240,70 @@ A: At the harbor.</pre>
 <p>For example, the original version 0.2 checkpoint at step 20,000 matched 1,260 of 1,329 practiced answers and 8 of 42 test answers. It learned many examples but struggled when the questions changed.</p>
 <details><summary>Keep, hide or remove a branch</summary>
 <p>Use the map's plus and minus buttons to expand or collapse paths. The station's size includes its descendants. Select a station to see its own size, notes and training history. Archive hides a path. Turn on <b>Show archived</b> to find it again.</p>
-<p>Under <b>Manage disk space</b>, trimming keeps the latest checkpoint and steps used by branches. Deleting one station keeps its children under <b>Parent unavailable</b>. Deleting a branch removes the station and all descendants, including hidden ones. Review the preview carefully. Permanent deletion has no undo in the portal. Library originals, exported PDFs and Git history remain.</p></details>
+<p>Under <b>Manage disk space</b>, trim one model or include all descendants, even archived ones. Each keeps its latest checkpoint and steps used by branches. Deleting one station keeps its children under <b>Parent unavailable</b>. Deleting a branch removes the station and all descendants, including hidden ones. Review the preview carefully. Permanent deletion has no undo in the portal. Library originals, exported PDFs and Git history remain.</p></details>
 <details><summary>Before using private documents</summary><p>The lab has no login. Anyone who can reach the portal can view library text, train models and confirm deletion. Use a trusted network and sample or redacted documents. Training snapshots, reports and exports can retain sensitive text.</p></details>
 </div></section>
+<section hidden id="learn">
+<h1>Learning guide</h1>
+<p>How does a model turn your text into a prediction? Follow one character, then see what changes when you train. For step-by-step instructions on running the lab, open the <a href="#guide">User guide</a>.</p>
+<div class="grid">
+<div class="card">
+<h2>1 · What comes next?</h2>
+<p>Enter any word or passage in plain ASCII. Guess the next character, including spaces and punctuation. Try a longer version of the same prompt and compare the predictions.</p>
+<details><summary>Example · What comes after “keep”?</summary>
+<p>In the lab’s <b>Stories and poems</b> lesson, we trained a model on stories and two poems by Rudyard Kipling, <cite>If—</cite> and <cite>Gunga Din</cite>. Our example comes from the opening line of <cite>If—</cite>.</p>
+<blockquote class="metric">If you can <b>keep</b> your head when all about you</blockquote>
+<p>What comes immediately after <b>keep</b> in that line? If you thought of “your”, look one character closer. There’s a <b>space</b> before the y. This model predicts one character at a time, and spaces count.</p>
+<p><b>Now take away the rest of the line.</b> We’ll give the selected model just <code>keep</code>. Will it predict a space, an <b>s</b> to make “keeps”, or something else? Your choice of saved step matters because some models have never trained on the poem.</p>
+</details><p>Each time the model adds a character, it uses up to the last 128 characters to predict the next one.</p>
+<div class="metric"><small id="exampleModel"></small><p id="exampleIntro">Choose a saved step above to try it.</p>
+<label>Your prompt<textarea id="examplePrompt" rows="2" maxlength="128" placeholder="Enter up to 128 characters"></textarea></label>
+<button id="loadExample">Use the Kipling example</button>
+<button class="primary" id="predict" disabled>Predict one character</button>
+<div id="prediction" aria-live="polite"></div></div>
+<h3>From letters to numbers</h3>
+<p>Each ASCII character is one token. Its ID is a row number in a learned table. Each row holds a list of numbers called an embedding.</p>
+<div id="tokenRows" class="tokens"></div>
+<h3>How does the model look up each character?</h3>
+<p>Imagine a spreadsheet with rows numbered 0 through 127. The model uses each character’s ID to retrieve a row of learned numbers. Repeated characters retrieve the same row.</p>
+<p>A second table supplies a different row for each position, starting at zero. Add the two rows one column at a time. Run a prediction above to see that addition for your final character.</p>
+<div id="embedding"></div>
+<p><b>Does the model search the training files?</b> It predicts using learned weights. After generation, Interact separately searches saved texts for matching passages. Open “Where did this come from?” to see which lessons contain similar wording.</p>
+<h3>Which earlier letters matter?</h3>
+<p>Each attention head compares a query from the last character with a key from each visible position, including p itself. A query and key are two learned views of the letters in context. Multiply matching entries, add them up and divide by the square root of the head width to get a score.</p>
+<p>Softmax turns these scores into weights that sum to one. The head mixes the letters’ value vectors using those weights. A weight of 25% means one quarter of that value vector enters the mix. Causal masking keeps each position from seeing the answer ahead of it during training.</p>
+<div id="attentionExample"></div>
+<h3>How a Transformer block updates the last character</h3>
+<p>The block combines the heads, adds their update to the original vector and normalizes the result. Normalization centers and scales the numbers, then applies learned scales and offsets. A feed-forward network transforms each position separately. Another addition and normalization finish the block.</p>
+<div id="blockExample"></div>
+<h3>How the model chooses</h3>
+<p>After the last block, each possible character has a row of weights. Multiply that row by the final vector entry by entry, sum the products and add a bias. This raw score is called a logit.</p>
+<p>The lab allows 95 printable characters and a newline. Softmax gives each a share of the total by dividing the exponential of its score by the sum of all 96 exponentials. At zero randomness the highest score always wins. The percentages show the distribution at randomness 1.</p>
+<div id="scoreExample"></div>
+<a id="inspectExample" hidden>Explore the full calculation in Interact ↗</a>
+</div>
+<div class="card">
+<h2>2 · How practice changes a prediction</h2>
+<p>Imagine a training passage contains “keeps”. The target after “keep” is s. The lab also practices the earlier transitions, such as k → e and ke → e.</p>
+<p><b>Loss</b> measures how surprised the model was by the correct character. Cross-entropy uses the negative natural logarithm of its probability, across the full training vocabulary.</p>
+<div class="metric">If s gets 10%, loss = −ln(0.10) ≈ 2.30.<br>If s gets 80%, loss = −ln(0.80) ≈ 0.22.</div>
+<p>Backpropagation calculates how changing each parameter would affect the average loss. The optimizer uses those gradients to adjust the weights. One batch and one update make a step. A checkpoint saves progress so you can return to that step.</p>
+<p>A falling loss on familiar text can mean the model has memorized it. To test <b>generalization</b>, ask a question it never practiced. Keep those test questions out of the training materials.</p>
+<h2>3 · Did the next lesson help?</h2>
+<p>In the December course, we added question practice after stories and poems. Compare the same 30 original test questions at both steps.</p>
+<table><thead><tr><th>Measure</th><th>15,000</th><th>20,000</th></tr></thead>
+<tbody><tr><td>Test answers</td><td>0/30</td><td>5/30</td></tr>
+<tr><td>If—</td><td>99.52%</td><td>96.45%</td></tr>
+<tr><td>Gunga Din</td><td>99.73%</td><td>97.74%</td></tr></tbody></table>
+<p>Question scores count whole answers. Poem scores count individual next characters given the correct preceding text. In free generation, one wrong character changes the input for the next prediction.</p>
+<p>The model answered more questions while losing some poem accuracy. This illustrates <b>forgetting</b>. New training changes weights that earlier tasks also use.</p>
+<p>At 20,000 steps it matched 1,260 of 1,329 practiced answers. Including 12 extra test questions, it matched 8 of 42 unseen answers. A familiar answer can appear after the wrong question.</p>
+<h2>4 · Try a controlled experiment</h2>
+<ol><li>In <a href="#test">Test</a>, choose one checkpoint. Turn question formatting off and enter <code>Gunga Din served in</code>.</li>
+<li>Turn formatting on and ask <code>Where did Gunga Din serve?</code> Compare the two outputs. Which wording worked?</li>
+<li>Keep the question and format fixed. Switch checkpoints and try again. Record the step, exact input, expected answer and actual output.</li></ol>
+<p>Generating uses the saved weights. To change them, <a href="#train">train a branch</a> and repeat your tests on both versions.</p>
+</div></div></section>
 <dialog id="confirm"><h2 id="delTitle"></h2><div id="impact"></div><div class="row"><button id="cancel">Cancel</button><button class="danger" id="permanent">Permanently delete</button></div></dialog>
 </main>
 <script>
@@ -153,7 +323,7 @@ async function api(path,body){
  return data
 }
 const manage=body=>api('/map-data',body)
-function label(id){return id?runs[key(id)].name+' · step '+fmt(models[id].step):'NULL · untrained'}
+function label(id){return id?runs[key(id)].name+' · step '+fmt(models[id].step):'No saved model selected'}
 function options(menu,items,value){
  menu.replaceChildren(...items.map(([v,t])=>new Option(t,v)))
  menu.value=value
@@ -166,29 +336,85 @@ async function refresh(prefer){
  if(selected&&!models[selected])selected=''
  if(!('station' in localStorage)&&!selected&&!params.has('parent'))selected=Object.keys(models).reverse().find(id=>!runs[key(id)].archived)||''
  const list=Object.keys(models).reverse().map(id=>[id,label(id)])
- options($('selected'),[['',label('')],...list],selected)
+ options($('selected'),[['','Choose a saved checkpoint'],...list],selected)
+ $('selected').options[0].disabled=true
+ $('selected').closest('details').hidden=!list.length
  options($('compare'),[['','Select another saved step'],...list],models[$('compare').value]?$('compare').value:'')
  choose(selected)
 }
+function comparisonOptions(id){
+ const menu=$('suiteBase'), previous=menu.value
+ const same=menu.dataset.model===id
+ menu.dataset.model=id
+ const run=runs[key(id)]
+ const near=(run?.steps||[]).filter(s=>s.id!==id)
+ const distance=s=>Math.abs(s.step-models[id].step)
+ near.sort((a,b)=>distance(a)-distance(b)||a.step-b.step)
+ const earlier=near.find(s=>s.step<models[id].step)
+ const parent=models[run?.parent]
+ const preferred=earlier?.id||(parent&&parent.step<models[id].step?parent.id:near[0]?.id||parent?.id||'')
+ menu.replaceChildren()
+ const group=(title,items)=>{
+  if(!items.length)return
+  const more=document.createElement('optgroup')
+  more.label=title
+  for(const [value,text] of items)more.append(new Option(text,value))
+  menu.append(more)
+ }
+ group('Nearby steps on this station',near.map(s=>[s.id,'Step '+fmt(s.step)+' · '+fmt(distance(s))+' steps '+(s.step<models[id].step?'earlier':'later')]))
+ if(parent)group('Starting station',[[parent.id,label(parent.id)]])
+ menu.add(new Option('No comparison · test this model alone',''))
+ group('Other stations',Object.keys(models).reverse().filter(k=>key(k)!==key(id)&&k!==parent?.id).map(k=>[k,label(k)]))
+ menu.value=same&&(!previous||models[previous])?previous:preferred
+ describeComparison()
+}
+function describeComparison(){
+ const base=$('suiteBase').value
+ $('comparisonHint').textContent=!selected?'Choose a model on the map.':!base?'Testing step '+fmt(models[selected].step)+' alone.':
+  'Baseline · '+label(base)+' → Selected · '+label(selected)
+}
+$('suiteBase').onchange=()=>{
+ describeComparison()
+ $('suiteResults').replaceChildren()
+ $('suiteHistory').value=''
+ $('suiteStatus').textContent=''
+}
 function choose(id){
+ const changed=selected!==id
  selected=id;localStorage.station=id;$('selected').value=id
  for(let k=key(id);runs[k];k=key(runs[k].parent)){
   if(runs[k].archived)$('archives').checked=true
   folded.delete(key(runs[k].parent))
  }
- $('guideSelection').textContent=id?'Your selection uses version '+runs[key(id)].version+' at step '+fmt(models[id].step)+'.':'NULL starts with random weights. Choose the version under Training settings.'
- $('parent').textContent='From '+label(id);$('versionLabel').hidden=!!id
+ showStartingModel()
+ comparisonOptions(id)
+ if(changed){
+  $('suiteResults').replaceChildren()
+  $('suiteHistory').value=''
+  $('suiteStatus').textContent=''
+ }
+ suiteControls()
+ clearDiagnosis()
+ $('verifyCorrection').hidden=!runs[key(id)]?.correction
+ if(key(id)!==$('correctionResults').dataset.run)$('correctionResults').hidden=true
+ resetExample(id)
+ $('guideSelection').textContent=id?'Your selection uses version '+runs[key(id)].version+' at step '+fmt(models[id].step)+'.':'A new model starts with random weights. Choose the version under Training settings.'
+ $('trainHeading').textContent=id?'Train on text':'Create new model'
+ $('trainingNote').textContent=id?'Training saves a new station. The original checkpoint stays available.':'Choose training materials and name your model. Start training creates a new model with random weights.'
+ $('parent').textContent=id?'From '+label(id):'Initial training';$('versionLabel').hidden=!!id
  $('output').textContent=''
- $('play').href='/playground#'+id;$('quick').href='/knowledge#'+id
+ $('playgroundLink').href=$('play').href='/playground#'+id;$('quick').href='/knowledge#'+id
  $('report').href='/experiments#'+key(id)+(id?'?step='+models[id].step:'')
  $('pdf').hidden=!job.pdfReady
  $('ask').disabled=!id
  $('quick').hidden=$('play').hidden=!id
  document.querySelectorAll('.score').forEach(b=>b.disabled=!id||job.running||watch)
- tree();detail();results()
+ tree();detail();results();if(!$('map').hidden)revealStation()
 }
 $('selected').onchange=e=>choose(e.target.value)
-$('fresh').onclick=()=>{choose('');location.hash='train'}
+function showStartingModel(){
+ $('stationName').textContent=models[selected]?label(selected):!$('train').hidden?'New model · training from scratch':'No saved model selected'
+}
 function score(s,m){
  if(m==='test'||m==='train')return s[m]==null?'—':s[m]+'/'+s[m==='test'?'testing':'training']
  return s.poems[m]==null?'—':s.poems[m].toFixed(2)+'%'
@@ -198,14 +424,28 @@ function metrics(s){
 }
 const children=k=>Object.keys(runs).filter(i=>key(runs[i].parent)===k)
 function branchSize(k){return runs[k].size+children(k).reduce((a,i)=>a+branchSize(i),0)}
+function revealStation(){
+ const el=$('tree').querySelector('.selected')
+ if(el)$('tree').scrollTop+=el.getBoundingClientRect().top-$('tree').getBoundingClientRect().top-$('tree').clientHeight/2
+}
+function branchDate(id){
+ const match=/^(\d{4})(\d{2})(\d{2})-\d{6}(?:-\d{6})?$/.exec(id)
+ if(!match)return ''
+ const [,year,month,day]=match
+ const iso=year+'-'+month+'-'+day
+ const date=new Date(iso)
+ if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==iso)return ''
+ return date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
+}
 function tree(){
  const colors=['#067a70','#cb632d','#5363ba','#b04267','#087ca4']
  function node(k,color){
   const r=runs[k],s=r&&(key(selected)===k?models[selected]:last(r))
   const kids=children(k).filter(i=>$('archives').checked||!runs[i].archived)
-  const name=r?r.name+(r.archived?' · archived':''):'NULL'
-  const note=r?'Step '+fmt(s.step)+(r.parent?' · from '+fmt(parseInt(r.parent.split('/')[1])):'')+' · '+size(branchSize(k)):'Fresh weights'
-  return '<li style="--line:'+color+'"><div class="stop"><button class="station '+(key(selected)===k?'selected':'')+'" data-pick="'+esc(s?.id||'')+'"><span>'+esc(name)+'<small>'+note+'</small></span><span class="badge">'+(s?score(s,$('metric').value):'')+'</span></button>'+
+  const name=r?r.name+(r.archived?' · archived':''):'Create new model'
+  const created=branchDate(k)
+  const note=r?'Step '+fmt(s.step)+(r.parent?' · from '+fmt(parseInt(r.parent.split('/')[1])):''):'Start from scratch'
+  return '<li style="--line:'+color+'"><div class="stop"><button class="station '+(key(selected)===k?'selected':'')+'" data-pick="'+esc(s?.id||'')+'"><span>'+esc(name)+'<small>'+note+(created?' · Created '+created:'')+'</small></span><span class="badge">'+(s?score(s,$('metric').value):'')+'</span></button>'+
   (kids.length?'<button class="fold" aria-label="Toggle '+esc(name)+'" aria-expanded="'+!folded.has(k)+'" data-fold="'+esc(k)+'">'+(folded.has(k)?'＋':'−')+'</button>':'')+'</div>'+
   (kids.length&&!folded.has(k)?'<ul>'+kids.reverse().map((i,j)=>node(i,k&&!j?color:colors[j%colors.length])).join('')+'</ul>':'')+'</li>'
  }
@@ -217,6 +457,7 @@ function tree(){
 $('tree').onclick=e=>{
  const d=e.target.closest('button')?.dataset
  if(!d)return
+ if(d.pick===''){choose('');location.hash='train';return}
  if('pick' in d){choose(d.pick);if(innerWidth<=800)$('detail').scrollIntoView({behavior:'smooth'})}
  else{if(folded.has(d.fold))folded.delete(d.fold);else folded.add(d.fold);tree()}
 }
@@ -224,16 +465,33 @@ $('fold').onclick=()=>{folded=folded.size?new Set():new Set(Object.keys(runs));t
 $('metric').onchange=$('archives').onchange=tree
 function detail(){
  const k=key(selected),r=runs[k]
- if(!r){$('detail').innerHTML='<h2>NULL</h2><p>Start with fresh weights. Choose a lesson or build your own reading list.</p><a class="btn primary" href="#train">Train a model →</a>';return}
+ if(!r){$('detail').innerHTML='<h2>Choose a starting point</h2><p>Select Create new model to start from scratch, or select a saved model to continue training, test it or interact with it.</p>';return}
  const lineage=[]
  for(let p=r.parent;p;p=runs[key(p)]?.parent)lineage.unshift(models[p]?label(p):'Unavailable · '+p)
- $('detail').innerHTML='<small>SELECTED STATION · V'+esc(r.version)+'</small><h2>'+esc(r.name)+'</h2><label>Saved checkpoint<select id="step"></select></label>'+
- metrics(models[selected])+'<div class="row"><a class="btn primary" href="#train">Create branch</a><a class="btn" href="#test">Test</a><a class="btn" href="#results">Compare</a></div>'+
- '<p>'+esc(r.notes)+'</p><details><summary>History &amp; materials</summary>'+esc(lineage.join(' → ')||'NULL')+'<hr>'+esc(r.texts.join(' · '))+r.sources.map(m=>'<p>'+esc(m.group+' / '+m.title+' · '+m.length+' characters · '+m.version.slice(0,10))+'</p>').join('')+'</details>'+
- '<details><summary>Rename, notes &amp; archive</summary><label>Name<input id="rename" maxlength="160"></label><label>Notes<textarea id="notes" maxlength="4000"></textarea></label><label><input id="archive" type="checkbox"> Hide this branch on the map</label><button id="edit">Save station</button></details>'+
- '<hr><small>'+size(r.size)+' this station · '+size(branchSize(k))+' with descendants</small><details><summary class="danger">Manage disk space</summary><p>Preview the files affected before confirming.</p><div class="row"><button data-mode="trim">Trim intermediate steps</button><button data-mode="model">Delete station only</button><button data-mode="branch" class="danger">Delete branch</button></div></details>'
+ const created=branchDate(k)
+ $('detail').innerHTML='<small>SELECTED MODEL'+(created?' · Created '+created:'')+'</small><h2>'+esc(r.name)+'</h2>'+
+ '<label>Saved checkpoint<select id="step"></select></label>'+
+ '<div class="actions">'+
+ '<details name="modelAction"><summary>Train</summary><div><a href="#train">Train Materials</a><a href="#teach">Teach Q&amp;A</a></div></details>'+
+ '<details name="modelAction"><summary>Test</summary><div><a href="#test">Quick test</a><a href="#suites">Regression tests</a><a href="#results">Compare results</a></div></details>'+
+ '<a class="btn" href="/playground#'+esc(selected)+'">Interact</a></div>'+
+ '<details><summary>Model details</summary>'+
+ '<p>Version '+esc(r.version)+' · '+r.steps.length+' saved steps · '+size(r.size)+'</p>'+
+ '<ol class="route"><li><small>Trained from</small>'+(models[r.parent]?'<a href="#map" id="previousStation">'+esc(label(r.parent))+'</a>':r.parent?'Parent unavailable':'Start from scratch')+'</li>'+
+ '<li><small>Current step</small><b>'+fmt(models[selected].step)+'</b></li></ol>'+
+ (r.notes?'<p>'+esc(r.notes)+'</p>':'')+
+ (r.texts.length?'<b>Training material</b><p>'+esc(r.texts.join(' · '))+'</p>':'')+
+ r.sources.map(m=>'<p>'+esc(m.group+' / '+m.title+' · '+m.length+' characters · '+m.version.slice(0,10))+'</p>').join('')+
+ (lineage.length?'<details><summary>Full history</summary>'+esc(lineage.join(' → '))+'</details>':'')+
+ '<details><summary>Rename, notes &amp; archive</summary><label>Name<input id="rename" maxlength="160"></label><label>Notes<textarea id="notes" maxlength="4000"></textarea></label><label><input id="archive" type="checkbox"> Hide this branch on the map</label><button id="edit">Save station</button></details></details>'+
+ '<details><summary>Manage disk space</summary><p>'+size(r.size)+' for this model · '+size(branchSize(k))+' including descendants</p>'+
+ '<p>Trimming keeps each model’s latest step and all branch points. Other intermediate steps can be removed, including the selected step. Preview before confirming.</p>'+
+ '<div class="row"><button data-mode="trim">Trim this model</button>'+
+ (children(k).length?'<button data-mode="trim_branch">Trim model and descendants</button>':'')+'</div>'+
+ '<details><summary class="danger">Delete models</summary><p>Deleting a branch also removes all descendants, including archived models.</p><div class="row"><button data-mode="model" class="danger">Delete model only</button><button data-mode="branch" class="danger">Delete entire branch</button></div></details></details>'
  options($('step'),[...r.steps].reverse().map(s=>[s.id,'Step '+fmt(s.step)+(s===last(r)?' · latest':'')]),selected)
  $('step').onchange=e=>choose(e.target.value)
+ if($('previousStation'))$('previousStation').onclick=e=>{e.preventDefault();choose(r.parent);revealStation()}
  $('rename').value=r.name;$('notes').value=r.notes;$('archive').checked=r.archived
  $('edit').onclick=async()=>{
   const archived=$('archive').checked
@@ -245,16 +503,17 @@ function detail(){
 }
 async function preview(k,mode){
  const args={key:k,mode},p=await manage({...args,action:'preview'})
- $('delTitle').textContent=mode==='trim'?'Remove unused steps?':mode==='model'?'Delete this station?':'Delete this entire branch?'
+ const trimming=mode==='trim'||mode==='trim_branch'
+ $('delTitle').textContent=trimming?'Remove unused steps?':mode==='model'?'Delete this station?':'Delete this entire branch?'
  $('impact').innerHTML='<p>'+p.names.map(esc).join('<br>')+'</p><p><b>'+p.steps+' checkpoints · '+p.reports+' reports · '+size(p.size)+'</b></p>'+
  (p.detached.length?'<p>These stations will lose their parent link but remain usable: '+p.detached.map(esc).join(', ')+'</p>':'')+
- (mode==='trim'?'<p>The latest step, steps used by branches and historical run scores stay.</p>':'')+
+ (trimming?'<p>Each model keeps its latest step, branch points and historical run scores.</p><p>Steps to remove</p>'+p.trimmed.map(item=>'<p>'+esc(item.name)+' · '+item.steps.map(fmt).join(', ')+'</p>').join(''):'')+
  '<p>Library originals, existing PDFs, Trash and Git history stay. This permanently removes the listed working files. There is no undo in the portal.</p>'
  $('cancel').onclick=()=>$('confirm').close()
  $('permanent').onclick=async()=>{
   $('confirm').close()
   await manage({...args,action:'delete',token:p.token})
-  await refresh(mode==='trim'?k:null)
+  await refresh(trimming?k:null)
  }
  $('confirm').showModal()
 }
@@ -344,44 +603,517 @@ function statusView(s){
  (s.error?'<p>'+esc(s.error)+'</p>':'')+(busy&&s.status!=='Evaluating'?'<button id="pause">'+(s.status==='Paused'?'Resume':'Pause')+'</button> <button id="stop">Stop and save</button>':!busy&&s.saved?.length?'<button id="openRun">Open saved branch</button>':''):'')
  for(const id of ['pause','stop'])if($(id))$(id).onclick=async()=>statusView(await api('/training',{action:id==='pause'&&s.status==='Paused'?'resume':id,run:s.run}))
  if($('openRun'))$('openRun').onclick=async()=>{await refresh(s.run);location.hash='map'}
- if(watch&&!busy)refresh()
+ if(!busy && s.run && suiteTraining===s.run){
+  suiteTraining=''
+  if(s.saved?.length)refresh(s.run)
+  $('lessonState').textContent=s.error||(s.saved?.length?'New station saved.':'Training ended without a checkpoint.')
+ }else if(!busy && s.run && pendingCorrection===s.run){
+  pendingCorrection=''
+  if(s.saved?.length){
+   refresh(s.run).then(()=>{
+    location.hash='test'
+    return verifyCorrection(selected,true)
+   })
+  }else if($('correctBranch'))$('correctBranch').disabled=false
+ }else if(watch&&!busy)refresh()
  document.querySelectorAll('.score').forEach(b=>b.disabled=!selected||job.running||busy)
  watch=busy
+ suiteControls()
 }
 async function poll(){
  try{
   if(job.running){
    job=await api('/experiment-status')
-   if(!job.running){await refresh();if(job.failed)error(Error('Report failed. Check Results.'))}
+   if(!job.running){
+    const completed=scoringCorrection
+    scoringCorrection=''
+    await refresh()
+    if(completed && key(selected)===completed)await verifyCorrection(selected)
+    if(job.failed)error(Error('Report failed. Check Results.'))
+   }
   }
   statusView(await api('/status'))
  }finally{setTimeout(poll,3000)}
 }
+function resetExample(id){
+ const prompt=$('examplePrompt').value
+ $('predict').disabled=!id||!prompt
+ $('tokenRows').replaceChildren(...Array.from(prompt,(c,i)=>{
+  const cell=document.createElement('span')
+  cell.append(c===' '?'space':c==='\n'?'newline':c,document.createElement('br'),String(c.charCodeAt(0)))
+  cell.title='Position '+i
+  return cell
+ }))
+ $('exampleModel').textContent=label(id)
+ $('exampleIntro').textContent=id?'Run one prediction without training or saving anything. Then follow the numbers below.':'Choose a saved step above to try it.'
+ for(const part of ['prediction','embedding','attentionExample','blockExample','scoreExample'])$(part).replaceChildren()
+ $('inspectExample').hidden=!id||!prompt
+ $('inspectExample').href='/playground#'+id+'?prompt='+encodeURIComponent(prompt)
+}
+$('examplePrompt').oninput=()=>resetExample(selected)
+$('loadExample').onclick=()=>{$('examplePrompt').value='keep';resetExample(selected)}
+$('predict').onclick=async()=>{
+ const checkpoint=selected,prompt=$('examplePrompt').value
+ $('predict').disabled=true
+ $('prediction').textContent='Calculating…'
+ try{
+  const {steps}=await api('/generate',{checkpoint,prompt,count:1,temperature:0})
+  if(selected!==checkpoint||prompt!==$('examplePrompt').value)return
+  const {trace:t,rows}=steps[0], b=t.blocks[0]
+  const num=x=>x.toFixed(4), pct=x=>(100*x).toFixed(2)+'%'
+  const symbol=c=>c===' '?'space':c==='\n'?'newline':c
+  $('prediction').innerHTML='<h3>Top five candidates</h3>'+rows.map(([c,p])=>
+   '<div class="candidate"><b>'+esc(symbol(c))+'</b><progress max="1" value="'+p+'"></progress>'+pct(p)+'</div>').join('')+
+   '<p>Winner · <b>'+esc(symbol(String.fromCharCode(t.selected)))+'</b> (ID '+t.selected+')</p>'
+  $('embedding').innerHTML='<b>'+esc(symbol(prompt.at(-1)))+' · First 4 of '+t.token.length+' columns</b>'+
+   '<table><thead><tr><th>Column</th><th>Token<br>'+t.ids.at(-1)+'</th><th>Position<br>'+(prompt.length-1)+'</th><th>Sum</th></tr></thead><tbody>'+
+   t.token.slice(0,4).map((value,i)=>'<tr><td>'+(i+1)+'</td><td>'+num(value)+'</td><td>'+num(t.position[i])+'</td><td>'+num(b.embedding[i])+'</td></tr>').join('')+
+   '</tbody></table><small>Values are rounded after addition.</small>'
+  $('attentionExample').textContent='Block 1, head 1 · '+b.heads[0].map((w,i)=>symbol(prompt[i])+'['+i+'] '+pct(w)).join(' · ')
+  $('blockExample').textContent='Block 1, first entry · '+num(b.embedding[0])+' + attention update '+num(b.attention[0])+' ≈ '+num(b.residual[0])+'. After normalization '+num(b.normalized[0])+'. After the feed-forward update and normalization '+num(b.output[0])+'. The model runs '+t.blocks.length+' blocks in total.'
+  $('scoreExample').textContent='Winning score after bias · '+num(t.score)+'. Using the log of the total gives exp('+num(t.score)+' − '+num(t.log_total)+') ≈ '+pct(t.probability)+'.'
+ }catch(e){if(selected===checkpoint)$('prediction').textContent=e.message}
+ finally{$('predict').disabled=!selected||!$('examplePrompt').value}
+}
+let pendingCorrection='', requestNumber=0
+function clearDiagnosis(){
+ requestNumber++
+ $('diagnosis').replaceChildren()
+ $('ask').disabled=!selected
+}
+const correctionPresets={
+ focused:[4,20,5,0.0001,4,false],
+ balanced:[24,30,10,0.0001,8,false],
+ preserve:[64,50,10,0.00005,8,true]
+}
+function correctionSettings(sources){
+ const fields=[
+  ['review','Previous questions','More examples help rehearse older answers. Fewer give each new question more practice.',0,512],
+  ['steps','Additional steps','Each step updates the weights. Too many can weaken other skills.',1,20000],
+  ['interval','Save every N steps','Shorter intervals give more checkpoints to compare and take more disk space and scoring time.',1,20000],
+  ['rate','Learning rate','Smaller values change the model more gradually.',0.000001,0.1],
+  ['batch','Batch size','Examples sampled per step. Larger batches use more memory.',1,32]
+ ]
+ const panel=$('correctionSettings')
+ panel.innerHTML='<label>Training preset<select id="correctionPreset"><option value="focused">Focused correction</option><option value="balanced" selected>Balanced correction</option><option value="preserve">Knowledge preservation</option><option value="custom">Custom</option></select></label>'+
+ '<p id="planSummary" class="metric" aria-live="polite"></p>'+
+ '<details><summary>Adjust settings and review materials</summary>'+
+ fields.map(([id,title,hint,min,max])=>'<label>'+title+'<input type="number" id="fix-'+id+'" min="'+min+'" max="'+max+'" step="'+(id==='rate'?'any':1)+'" required><small>'+hint+'</small></label>').join('')+
+ '<b>Review previous questions from</b>'+
+ (sources.map(s=>'<label><input type="checkbox" checked name="fixSource" value="'+esc(s.key)+'"> '+esc(s.name)+'</label>').join('')||'<p>No previous question sets are available.</p>')+
+ '<p>Questions come from the newest selected lessons first. Similar wording gets priority. The original question, other test questions and examples with the same answer are excluded.</p>'+
+ '<b>Poem review</b><label><input type="checkbox" name="fixPoem" value="if.txt"> If—</label><label><input type="checkbox" name="fixPoem" value="gunga_din.txt"> Gunga Din</label>'+
+ '<p>When selected, every fifth update practices a random passage from the selected poems instead of questions.</p></details>'
+ const preset=$('correctionPreset')
+ function config(){
+  const options=Object.fromEntries(fields.map(([id])=>[id,Number($('fix-'+id).value)]))
+  options.sources=Array.from(panel.querySelectorAll('[name=fixSource]:checked'),c=>c.value)
+  options.poems=Array.from(panel.querySelectorAll('[name=fixPoem]:checked'),c=>c.value)
+  return options
+ }
+ function describe(){
+  const c=config(), n=$('variants').value.split('\n').filter(line=>line.trim()).length
+  $('planSummary').textContent=n+' new questions · up to '+c.review+' older questions · '+c.poems.length+' poems · '+c.steps+' steps · save every '+c.interval+' · rate '+c.rate+' · batch '+c.batch+
+   (!c.review||!c.sources.length?' · Without other answers the model may repeat one answer everywhere.':'')
+ }
+ function apply(){
+  const recipe=correctionPresets[preset.value]
+  if(recipe){
+   fields.forEach(([id],i)=>$('fix-'+id).value=id==='review'&&!sources.length?0:recipe[i])
+   panel.querySelectorAll('[name=fixPoem]').forEach(c=>c.checked=recipe[5])
+   panel.querySelectorAll('[name=fixSource]').forEach(c=>c.checked=true)
+  }
+  describe()
+ }
+ preset.onchange=apply
+ panel.oninput=e=>{if(e.target!==preset){preset.value='custom';describe()}}
+ $('variants').oninput=describe
+ apply()
+ return config
+}
+function showDiagnosis(d,question,answer,id){
+ const area=$('diagnosis')
+ const correct=d.expected && d.expected===answer.trim()
+ const example=question.toLowerCase()==='where did gunga din serve?' && d.expected==='India.'
+ area.innerHTML='<hr><h3>'+(d.expected?(correct?'Exact match':'Answer differs from the reference'):'No saved answer found')+'</h3>'+
+ (d.expected?'<p>Expected <b>'+esc(d.expected)+'</b> · '+esc(d.source)+'</p>':'<p>Check a reliable source before supplying your own answer.</p>')+
+ '<p>'+(d.practiced.length?'Practiced as a question in '+d.practiced.map(p=>esc(p.name)+' (“'+esc(p.answer)+'”)').join(', ')+'.':'No matching Q&amp;A pair found in the available training history.')+
+ (d.incomplete?' Some training history is unavailable.':'')+'</p>'+
+ '<h3>Related training text</h3>'+
+ (d.evidence.length?d.evidence.map(e=>'<p>'+esc(e.text)+'<br><small>'+esc(e.lesson)+' · '+esc(e.file)+'</small></p>').join(''):'<p>No overlapping keywords found. Try checking the source text directly.</p>')+
+ '<p><small>Keyword matches can include unrelated lines. They cannot establish what caused the answer.</small></p>'+
+ (correct?'<p>Try different wording to check whether the answer holds up.</p>':
+ '<h3>What can I try?</h3><p>'+(d.practiced.length?'Review the saved answers for conflicts. Even a practiced answer can change after later lessons.':
+ 'A model can complete a familiar sentence yet miss a question about it. Practice different ways of asking for the same fact, then retest this wording.')+'</p>')+
+ '<details '+(correct?'':'open')+'><summary>Train a correction on a new branch</summary>'+
+ '<p>The original question stays out of this new training set. Earlier exposure still counts. Review each paraphrase and make sure the same answer fits.</p>'+
+ '<label>Expected answer<input id="expectedAnswer" maxlength="120"></label>'+
+ '<label>Alternative questions · one per line<textarea rows="5" id="variants" placeholder="Ask for the same fact using different wording"></textarea></label>'+
+ '<div id="correctionSettings"></div><p>The original checkpoint and Library stay unchanged. Full scoring runs after training and can take several minutes.</p>'+
+ '<button id="correctBranch" class="primary">Train and check new branch</button></details>'
+ $('expectedAnswer').value=d.expected
+ $('expectedAnswer').readOnly=d.source==='Saved test set' && !!d.expected || d.source==='Current test library' && !!d.expected
+ if(example)$('variants').value='In which country did Gunga Din serve?\nWhere was Gunga Din stationed?\nWhat country was Gunga Din serving in?'
+ const readConfig=correctionSettings(d.sources)
+ $('correctBranch').onclick=async e=>{
+  const button=e.currentTarget
+  if(watch||job.running)throw Error('Wait for the current job to finish.')
+  button.disabled=true
+  try{
+   const s=await api('/training',{action:'correct',config:readConfig(),checkpoint:id,question,expected:$('expectedAnswer').value,variants:$('variants').value})
+   pendingCorrection=s.run
+   statusView(s)
+   window.scrollTo(0,0)
+  }catch(err){button.disabled=false;throw err}
+ }
+}
+function renderBeforeAfter(d){
+ const panel=$('beforeAfter')
+ const summary=d.summary
+ if(!summary){
+  panel.innerHTML='<p>Full scoring checks all saved test questions and both poems at every step. This can take several minutes.</p><button id="buildComparison">Build before-and-after report</button>'
+  $('buildComparison').onclick=()=>scoreCorrection(selected)
+  return
+ }
+ if(summary.unavailable){panel.textContent=summary.unavailable;return}
+ const {rows,total,best}=summary,base=rows[0]
+ const recommended=rows.find(r=>r.step===best)
+ panel.innerHTML='<h2>Before and after</h2><div class="metric"><b>'+
+ (recommended?'Recommended · step '+fmt(best):'No step answered the original question correctly')+'</b>'+
+ (recommended?'Among steps that answered the original question correctly, this one has the highest combined score.'+
+ (recommended.score<base.score?' Its combined score is below the starting model’s. Review the losses before switching.':''):'Review the alternatives and try another branch.')+
+ '<details><summary>How this recommendation works</summary>Test accuracy counts for half. Each poem’s next-character accuracy counts for a quarter. Ties favor the earlier step. This is a suggested balance. The original question counts in the test score.</details></div>'+
+ '<label>Compare starting step '+fmt(base.step)+' with<select id="afterStep">'+rows.map((r,i)=>'<option value="'+i+'">Step '+fmt(r.step)+' · '+r.correct+'/'+total+' answers · score '+r.score.toFixed(2)+(r.step===best?' · recommended':'')+'</option>').join('')+'</select></label><div id="changes"></div>'
+ const menu=$('afterStep')
+ menu.value=String(recommended?rows.indexOf(recommended):rows.length-1)
+ const pct=x=>x.toFixed(2)+'%'
+ function show(){
+  const row=rows[Number(menu.value)]
+  const measures=[['Test answers',base.correct+'/'+total,row.correct+'/'+total],['Test accuracy',pct(base.accuracy),pct(row.accuracy)],['If—',pct(base.poems[0]),pct(row.poems[0])],['Gunga Din',pct(base.poems[1]),pct(row.poems[1])]]
+  $('changes').innerHTML='<table><thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead><tbody>'+measures.map(([k,a,b])=>'<tr><td>'+k+'</td><td>'+a+'</td><td>'+b+'</td></tr>').join('')+'</tbody></table>'+
+   '<p>Poem scores use the correct preceding text for each character. Answer groups count exact matches on the same saved questions. A changed score on one test does not establish broader learning or forgetting.</p>'+
+   Object.entries({learned:'Learned · newly correct',retained:'Retained · still correct',forgotten:'Forgotten · previously correct',missed:'Still struggling · missed both times'}).map(([k,title])=>{
+    const items=row.groups[k]
+    return '<details><summary>'+title+' ('+items.length+')</summary>'+(items.map(item=>'<div class="metric"><strong>'+esc(item.question)+'</strong><br>Expected · '+esc(item.expected)+'<br>Before · '+esc(item.before||'(empty)')+'<br>After · '+esc(item.after||'(empty)')+'</div>').join('')||'No questions in this group.')+'</details>'
+   }).join('')+'<hr><button class="primary" id="tryStep">Try step '+fmt(row.step)+'</button>'
+  $('tryStep').onclick=()=>$('correctionResults').querySelectorAll('[data-check]')[Number(menu.value)].click()
+ }
+ menu.onchange=show
+ show()
+}
+async function scoreCorrection(id){
+ if(job.running||watch)throw Error('Wait for the current job to finish.')
+ const panel=$('beforeAfter')
+ if(!panel)return
+ const button=$('buildComparison')
+ if(button)button.disabled=true
+ try{
+  job=await api('/experiment-data',{action:'evaluate',key:key(id)})
+  scoringCorrection=key(id)
+  panel.textContent='Checking all questions and both poems at every saved step. This can take several minutes. The report will appear here.'
+  statusView(current||{})
+ }catch(e){if(button)button.disabled=false;throw e}
+}
+let scoringCorrection=''
+async function verifyCorrection(id,automatic=false){
+ const panel=$('correctionResults')
+ panel.dataset.run=key(id)
+ panel.hidden=false
+ panel.textContent='Checking the original question and practice examples at each saved step…'
+ const d=await api('/training',{action:'verify-correction',checkpoint:id})
+ if(key(selected)!==key(id))return
+ panel.innerHTML='<h2>Correction results</h2><p>'+esc(d.question)+' · Expected <b>'+esc(d.expected)+'</b></p>'+
+ '<p>'+d.variants+' alternative questions · '+d.reviewCount+' older questions · '+esc((d.poems||[]).join(', ')||'No poem review')+' · '+d.options.steps+' steps · save every '+d.options.interval+' · rate '+d.options.rate+' · batch '+d.options.batch+'</p>'+
+ '<div id="beforeAfter"></div><hr><h3>Practice checks</h3>'+
+ '<p>The starting step uses the original weights. Compare the original answer with the number of paraphrases and older practice answers matched at each step.</p>'+
+ d.rows.map(r=>'<div class="metric row"><button data-check="'+esc(r.id)+'">Step '+fmt(r.step)+'</button><b>'+(r.correct?'Match':'Miss')+'</b> '+esc(r.answer||'(Empty)')+' · Paraphrases '+r.practiced+'/'+d.variants+(d.controls?' · Review '+r.review+'/'+d.controls:' · No review examples')+'</div>').join('')+
+ '<p>Choose a step to try it. A match on this question alone cannot establish broader improvement. Use Score all steps to check other questions and poems.</p>'
+ renderBeforeAfter(d)
+ if(automatic&&!d.summary)await scoreCorrection(id)
+ panel.querySelectorAll('[data-check]').forEach(button=>button.onclick=()=>{
+  choose(button.dataset.check)
+  $('prompt').value=d.question
+  $('qa').checked=true
+  previewPrompt()
+  $('ask').click()
+ })
+}
+$('verifyCorrection').onclick=()=>verifyCorrection(selected)
+function modelPrompt(){
+ const input=$('prompt').value.trim()
+ return $('qa').checked?'Q: '+input+'\nA: ':input
+}
+function previewPrompt(){
+ clearDiagnosis()
+ $('preview').textContent=modelPrompt()
+ $('output').textContent=''
+}
+$('qa').onchange=$('prompt').oninput=previewPrompt
+previewPrompt()
 $('ask').onclick=async()=>{
  const prompt=$('prompt').value.trim(),id=selected,question=$('qa').checked
  if(!prompt)throw Error('Enter a prompt.')
+ clearDiagnosis()
+ const request=requestNumber
  $('ask').disabled=true;$('output').textContent='Generating…'
  try{
-  const r=await api('/generate',{checkpoint:id,prompt:question?'Q: '+prompt+'\nA: ':prompt,count:64,temperature:0})
-  if(id===selected)$('output').textContent=question?r.output.split('\n')[0]||'(Empty answer)':r.output
- }finally{$('ask').disabled=!selected}
+  const r=await api('/generate',{checkpoint:id,prompt:modelPrompt(),count:64,temperature:0})
+  if(request!==requestNumber)return
+  const answer=question?r.output.split('\n')[0]:r.output
+  $('output').textContent=answer||'(Empty answer)'
+  if(question){
+   const d=await api('/training',{action:'diagnose',checkpoint:id,question:prompt})
+   if(request===requestNumber)showDiagnosis(d,prompt,answer,id)
+  }
+ }catch(err){
+  if(request===requestNumber){if($('output').textContent==='Generating…')$('output').textContent='';throw err}
+ }finally{if(request===requestNumber)$('ask').disabled=!selected}
 }
 document.querySelectorAll('.score').forEach(b=>b.onclick=async()=>{
  job=await api('/experiment-data',{action:'evaluate',key:key(selected)})
  document.querySelectorAll('.score').forEach(x=>x.disabled=true)
  statusView(current||{})
 })
+const suiteApi=body=>api('/suites',body)
+const suiteDate=id=>id.slice(0,4)+'-'+id.slice(4,6)+'-'+id.slice(6,8)+' '+id.slice(9,11)+':'+id.slice(11,13)+':'+id.slice(13,15)
+let suiteVersion='',suiteEdited=false,suiteBusy=false,suiteTraining=''
+function suiteControls(){
+ lessonControls()
+ const tests=$('suiteTests').value.trim()
+ const ready=$('suiteName').value.trim()&&tests
+ $('suiteCount').textContent=(tests.match(/^Q:/gm)||[]).length+' test questions'
+ $('suiteRun').textContent=suiteEdited?'Save version and run':'Run regression test'
+ $('suiteRun').disabled=!ready||!selected||suiteBusy
+ $('suiteSave').disabled=suiteBusy||(!suiteEdited&&!!suiteVersion)
+ for(const id of ['suiteEditButton','suiteList','suiteName','suiteTests','suiteNew','suiteExample','suiteBase','suiteHistory'])$(id).disabled=suiteBusy
+ $('suiteState').textContent=!selected?'Choose a saved model in Models first.':!ready?'Enter a name and test questions.':suiteEdited?'Your edits will be saved as a new version.':''
+}
+function suiteEdit(){
+ suiteEdited=true
+ $('suiteResults').replaceChildren()
+ $('suiteHistory').replaceChildren()
+ $('suiteStatus').textContent=''
+ suiteControls()
+}
+for(const id of ['suiteName','suiteTests'])$(id).oninput=suiteEdit
+function suiteReport(r){
+ const panel=$('suiteResults')
+ const changes=r.rows.filter(row=>row.outcome==='Regressed').length
+ panel.innerHTML='<h3>'+esc(r.name)+' · '+suiteDate(r.id)+'</h3>'+
+  (r.baseline?'<p>Baseline · '+esc(r.original)+' · '+r.prior+'/'+r.total+'</p>':'')+
+  '<p>'+(r.baseline?'Compared model':'Model')+' · '+esc(r.model)+' · '+r.correct+'/'+r.total+'</p>'+
+  '<div class="metric"><b>'+(r.baseline?(changes?changes+' regressed':'No regressions'):(r.total-r.correct)+' failed')+'</b>'+
+  (r.baseline?'Check the individual answers even when the total stays the same.':'Select a baseline above to track changes.')+'</div>'
+ const rerun=document.createElement('button')
+ rerun.textContent='Rerun these checkpoints'
+ rerun.disabled=!models[r.checkpoint]||!!(r.baseline&&!models[r.baseline])
+ if(rerun.disabled)rerun.textContent='A saved checkpoint is no longer available'
+ rerun.onclick=()=>{
+  if(suiteBusy)return
+  choose(r.checkpoint)
+  $('suiteBase').value=r.baseline
+  describeComparison()
+  $('suiteRun').click()
+ }
+ const extra=document.createElement('details')
+ extra.innerHTML='<summary>Repeat this comparison</summary>'
+ extra.append(rerun);panel.append(extra)
+ for(const group of ['Regressed','Improved','Still incorrect','Retained','Failed','Passed']){
+  const rows=r.rows.filter(row=>row.outcome===group)
+  if(!rows.length)continue
+  const detail=document.createElement('details')
+  detail.open=['Regressed','Improved','Failed'].includes(group)
+  detail.innerHTML='<summary>'+group+' ('+rows.length+')</summary>'+rows.map(row=>
+   '<div class="metric"><strong>'+esc(row.question)+'</strong><br>Expected · '+esc(row.expected)+
+   (r.baseline?'<br>Before · '+esc(row.before||'(empty)'):'')+'<br>Answer · '+esc(row.answer||'(empty)')+'</div>').join('')
+  panel.append(detail)
+ }
+}
+async function suiteTask(work){
+ if(suiteBusy)return
+ suiteBusy=true
+ suiteControls()
+ $('notice').hidden=true
+ try{await work()}catch(e){$('suiteStatus').textContent=e.message;throw e}
+ finally{suiteBusy=false;suiteControls()}
+}
+async function showSuite(version,reportId){
+ const d=version?await suiteApi({action:'open',version}):{reports:[]}
+ suiteVersion=version
+ suiteEdited=false
+ showEditor(!version)
+ $('suiteList').value=version
+ $('suiteName').value=d.name||''
+ $('suiteTests').value=d.testing||''
+ $('suiteResults').replaceChildren()
+ $('suiteStatus').textContent=''
+ const latest=d.reports.find(r=>r.checkpoint===selected&&r.baseline===$('suiteBase').value)?.id
+ const history=d.reports.map(r=>[r.id,suiteDate(r.id)+' · '+r.model+' · '+r.correct+'/'+r.total])
+ options($('suiteHistory'),[['','Choose a past test'],...history],reportId||latest||'')
+ if($('suiteHistory').value)suiteReport(await suiteApi({action:'report',id:$('suiteHistory').value}))
+}
+async function loadSuites(prefer){
+ const versions=await suiteApi({action:'list',kind:'testing'})
+ const linked=runs[key(selected)]?.suite
+ const version=prefer||(versions.some(v=>v.version===linked)?linked:versions[0]?.version)||''
+ options($('suiteList'),[['','New test'],...versions.map(v=>[v.version,v.name+' · '+suiteDate(v.version)])],version)
+ await showSuite(version)
+}
+function changeSuite(id,example=false){
+ if(suiteEdited&&!confirm('Discard unsaved question edits?')){$('suiteList').value=suiteVersion;return}
+ return suiteTask(async()=>{
+  await showSuite(id)
+  if(example){
+   $('suiteName').value='Mozart and Gunga Din'
+   $('suiteTests').value="Q: What was Mozart's occupation?\nA: A composer.\n\nQ: In which city was Mozart born?\nA: Salzburg.\n\nQ: Where did Gunga Din serve?\nA: India.\n\nQ: What did Gunga Din carry?\nA: Water."
+   suiteEdit()
+  }
+ })
+}
+function showEditor(open){
+ $('suiteEditor').hidden=!open
+ $('suiteEditButton').textContent=open?'Close editor':'Edit test'
+ $('suiteEditButton').setAttribute('aria-expanded',String(open))
+}
+$('suiteEditButton').onclick=()=>showEditor($('suiteEditor').hidden)
+$('suiteList').onchange=e=>changeSuite(e.target.value)
+$('suiteNew').onclick=()=>changeSuite('')
+$('suiteExample').onclick=()=>changeSuite('',true)
+$('suiteHistory').onchange=e=>e.target.value?suiteTask(async()=>suiteReport(await suiteApi({action:'report',id:e.target.value}))):$('suiteResults').replaceChildren()
+async function saveTest(){
+ if(!suiteEdited&&suiteVersion)return
+ const record=await suiteApi({action:'save',name:$('suiteName').value,kind:'testing',testing:$('suiteTests').value})
+ await loadSuites(record.version)
+}
+$('suiteSave').onclick=()=>suiteTask(saveTest)
+$('suiteRun').onclick=()=>suiteTask(async()=>{
+ await saveTest()
+ $('suiteStatus').textContent='Testing saved questions…'
+ const r=await suiteApi({action:'run',version:suiteVersion,checkpoint:selected,baseline:$('suiteBase').value})
+ await showSuite(suiteVersion,r.id)
+ $('suiteResults').scrollIntoView({block:'nearest'})
+})
+let lessonLoaded=false,lessonBusy=false,lessonVersion='',lessonEdited=false
+function lessonControls(){
+ const text=$('lessonPairs').value.trim()
+ const name=$('lessonName').value.trim()
+ const ready=name&&text&&!lessonBusy
+ const count=(text.match(/^Q:/gm)||[]).length
+ $('lessonCount').textContent=count+' training '+(count===1?'question':'questions')
+ $('suiteRoute').innerHTML='<li><small>Starting station</small>'+esc(models[selected]?label(selected):'Select a trained model')+'</li><li><small>Next station</small>'+esc(name||'Name your training set')+'</li>'
+ $('lessonSave').disabled=!ready||!lessonEdited
+ $('lessonSave').textContent=lessonVersion?'Save new version':'Save training set'
+ $('suiteTrain').textContent=lessonEdited?'Save and train next station':'Train next station'
+ const trained=models[selected]?.step>0
+ $('teachFirst').hidden=trained
+ $('suiteTrain').disabled=!ready||!trained||!!suiteTraining||watch||job.running
+ for(const id of ['lessonEdit','lessonList','lessonName','lessonPairs','lessonNew','lessonExample'])$(id).disabled=lessonBusy
+}
+function lessonEditor(open){
+ $('lessonEditor').hidden=!open
+ $('lessonEdit').textContent=open?'Close editor':'Edit training set'
+ $('lessonEdit').setAttribute('aria-expanded',String(open))
+}
+async function lessonTask(work){
+ if(lessonBusy)return
+ lessonBusy=true
+ lessonControls()
+ try{await work()}
+ catch(e){$('lessonList').value=lessonVersion;error(e);throw e}
+ finally{lessonBusy=false;lessonControls()}
+}
+async function openLesson(version){
+ const set=version?await suiteApi({action:'open',kind:'training',version}):{}
+ lessonVersion=version
+ lessonEdited=false
+ $('lessonList').value=version
+ $('lessonName').value=set.name||''
+ $('lessonPairs').value=set.training||''
+ $('lessonState').textContent=''
+ lessonEditor(!version)
+}
+async function loadLessons(){
+ const versions=await suiteApi({action:'list',kind:'training'})
+ const linked=runs[key(selected)]?.suite
+ const version=versions.find(v=>v.version===linked)?.version||versions[0]?.version||''
+ options($('lessonList'),[['','New training set'],...versions.map(v=>[v.version,v.name+' · '+suiteDate(v.version)])],version)
+ await openLesson(version)
+}
+function editLesson(){
+ lessonEdited=true
+ $('lessonState').textContent=''
+ lessonControls()
+}
+function changeLesson(version,example=false){
+ if(lessonEdited&&!confirm('Discard unsaved training edits?')){$('lessonList').value=lessonVersion;return}
+ return lessonTask(async()=>{
+  await openLesson(version)
+  if(example){
+   $('lessonName').value='Washington State'
+   $('lessonPairs').value='Q: What is the capital of Washington State?\nA: Olympia.\n\nQ: What is Washington State nicknamed?\nA: The Evergreen State.'
+   editLesson()
+  }
+ })
+}
+$('lessonEdit').onclick=()=>lessonEditor($('lessonEditor').hidden)
+$('lessonList').onchange=e=>changeLesson(e.target.value)
+$('lessonNew').onclick=()=>changeLesson('')
+$('lessonExample').onclick=()=>changeLesson('',true)
+$('lessonPairs').oninput=$('lessonName').oninput=editLesson
+async function saveTrainingSet(){
+ if(!lessonEdited&&lessonVersion)return
+ const set=await suiteApi({action:'save',kind:'training',name:$('lessonName').value,training:$('lessonPairs').value})
+ lessonVersion=set.version
+ lessonEdited=false
+ $('lessonList').add(new Option(set.name+' · '+suiteDate(set.version),set.version),1)
+ $('lessonList').value=set.version
+ $('lessonPairs').value=set.training
+ $('lessonName').value=set.name
+ $('lessonState').textContent='Training set saved.'
+}
+$('lessonSave').onclick=()=>lessonTask(saveTrainingSet)
+$('suiteTrain').onclick=()=>lessonTask(async()=>{
+ const checkpoint=selected
+ await saveTrainingSet()
+ const s=await api('/training',{action:'suite',checkpoint,version:lessonVersion,options:{
+  steps:+$('suiteSteps').value,interval:+$('suiteInterval').value,rate:+$('suiteRate').value,batch:+$('suiteBatch').value}})
+ suiteTraining=s.run
+ $('lessonState').textContent='Training a new branch…'
+ statusView(s)
+ window.scrollTo(0,0)
+})
 function navigate(){
- const page=['map','library','train','test','results','guide'].includes(location.hash.slice(1))?location.hash.slice(1):location.pathname==='/training'?'train':'map'
+ const page=['teach','map','library','train','test','suites','results','guide','learn'].includes(location.hash.slice(1))?location.hash.slice(1):location.pathname==='/training'?'train':'map'
+ closeMenus()
+ $('trainingLine').hidden=!['train','teach','library'].includes(page)
+ for(const stop of $('trainingLine').children){
+  if(stop.hash==='#'+page)stop.setAttribute('aria-current','page')
+  else stop.removeAttribute('aria-current')
+ }
+ $('stationBar').hidden=page==='map'||page==='library'
  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==page)
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+page))
+ markStation('#'+page)
+ showStartingModel()
+ if(page==='map')revealStation()
+ if(page==='teach'&&!lessonLoaded&&mapReady){
+  lessonLoaded=true
+  lessonTask(()=>loadLessons()).catch(e=>{lessonLoaded=false;error(e)})
+ }
+ if(page==='suites'&&suiteLoaded)suiteControls()
+ if(page==='suites'&&!suiteLoaded&&mapReady){
+  suiteLoaded=true
+  suiteTask(()=>loadSuites()).catch(e=>{suiteLoaded=false;error(e)})
+ }
  $('notice').hidden=true
  window.scrollTo(0,0)
 }
+let suiteLoaded=false,mapReady=false
 window.onhashchange=navigate
 navigate()
 $('form').inert=$('library').inert=true
 Promise.all([refresh(),library()]).then(()=>{
+ mapReady=true
+ navigate()
  $('form').inert=$('library').inert=false
  poll()
 })

@@ -1,0 +1,1077 @@
+{
+  "run": "20261221-141615-781069",
+  "name": "Correction \u00b7 Where did Gunga Din serve? \u00b7 LR 0.0001",
+  "parent": "20261218-192251-339583/20000.pt",
+  "rate": 0.0001,
+  "date": "2026-12-21T14:22:53.180412-08:00",
+  "history": [
+    [
+      20001,
+      0.00028541948995552957
+    ],
+    [
+      20010,
+      0.0017688899533823133
+    ],
+    [
+      20020,
+      0.0018010102212429047
+    ],
+    [
+      20030,
+      0.0004075760953128338
+    ]
+  ],
+  "rows": [
+    {
+      "step": 20000,
+      "train": 24,
+      "test": 8,
+      "answers": [
+        {
+          "question": "Who was Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "A wentist.",
+          "correct": false
+        },
+        {
+          "question": "Who is Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "A weater carrier.",
+          "correct": false
+        },
+        {
+          "question": "What did Gunga Din carry?",
+          "expected": "Water.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "Where did Gunga Din serve?",
+          "expected": "India.",
+          "answer": "A hamad.",
+          "correct": false
+        },
+        {
+          "question": "Who brought water to the soldiers?",
+          "expected": "Gunga Din.",
+          "answer": "A pottill the book? It is on the table.",
+          "correct": false
+        },
+        {
+          "question": "What is a bhisti?",
+          "expected": "A water carrier.",
+          "answer": "A bird.",
+          "correct": false
+        },
+        {
+          "question": "Who is Rikki-Tikki-Tavi?",
+          "expected": "A mongoose.",
+          "answer": "An acthoria.",
+          "correct": false
+        },
+        {
+          "question": "What was Rikki-Tikki?",
+          "expected": "A mongoose.",
+          "answer": "An aturalil.",
+          "correct": false
+        },
+        {
+          "question": "Who was Teddy?",
+          "expected": "A young boy.",
+          "answer": "A poet.",
+          "correct": false
+        },
+        {
+          "question": "Who was Nag?",
+          "expected": "A cobra.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "Who was Nagaina?",
+          "expected": "Nag's wife.",
+          "answer": "A mathematician.",
+          "correct": false
+        },
+        {
+          "question": "What was Darzee?",
+          "expected": "A tailorbird.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "What did Mozart do?",
+          "expected": "He composed music.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "What kind of animal is the mongoose?",
+          "expected": "A mammal.",
+          "answer": "A mammal.",
+          "correct": true
+        },
+        {
+          "question": "Which city is the capital of Italy?",
+          "expected": "Rome.",
+          "answer": "Rome.",
+          "correct": true
+        },
+        {
+          "question": "Which country has Paris as its capital?",
+          "expected": "France.",
+          "answer": "France.",
+          "correct": true
+        },
+        {
+          "question": "What is the job of a baker?",
+          "expected": "A baker bakes bread.",
+          "answer": "A baker.",
+          "correct": false
+        },
+        {
+          "question": "Where is Ada's home?",
+          "expected": "Rome.",
+          "answer": "A dentist.",
+          "correct": false
+        },
+        {
+          "question": "Which pet belongs to Ben?",
+          "expected": "A dog.",
+          "answer": "A dog.",
+          "correct": true
+        },
+        {
+          "question": "What is the sum of 5 and 3?",
+          "expected": "8.",
+          "answer": "An insect.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 1?",
+          "expected": "12.",
+          "answer": "12.",
+          "correct": true
+        },
+        {
+          "question": "What is 11 plus 2?",
+          "expected": "13.",
+          "answer": "12.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 3?",
+          "expected": "14.",
+          "answer": "13.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 4?",
+          "expected": "15.",
+          "answer": "2.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 5?",
+          "expected": "16.",
+          "answer": "5.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 6?",
+          "expected": "17.",
+          "answer": "6.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 7?",
+          "expected": "18.",
+          "answer": "7.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 8?",
+          "expected": "19.",
+          "answer": "8.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 9?",
+          "expected": "20.",
+          "answer": "9.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 10?",
+          "expected": "21.",
+          "answer": "10.",
+          "correct": false
+        },
+        {
+          "question": "What was Mozart's occupation?",
+          "expected": "A composer.",
+          "answer": "A composer.",
+          "correct": true
+        },
+        {
+          "question": "What kind of music did Mozart write?",
+          "expected": "Classical music.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "In which city was Mozart born?",
+          "expected": "Salzburg.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "What did the soldiers receive from Din?",
+          "expected": "Water.",
+          "answer": "Austa.",
+          "correct": false
+        },
+        {
+          "question": "What job did Gunga Din have?",
+          "expected": "A water carrier.",
+          "answer": "A carpent.",
+          "correct": false
+        },
+        {
+          "question": "What class of animal is a mongoose?",
+          "expected": "A mammal.",
+          "answer": "A mammal.",
+          "correct": true
+        },
+        {
+          "question": "Which city is Italy's capital?",
+          "expected": "Rome.",
+          "answer": "Belgiers.",
+          "correct": false
+        },
+        {
+          "question": "What country has its capital in Paris?",
+          "expected": "France.",
+          "answer": "A reptile.",
+          "correct": false
+        },
+        {
+          "question": "What food can a baker make?",
+          "expected": "Bread.",
+          "answer": "A painter.",
+          "correct": false
+        },
+        {
+          "question": "What instrument helps us find north?",
+          "expected": "A compass.",
+          "answer": "A fish.",
+          "correct": false
+        },
+        {
+          "question": "In what city does Ada live?",
+          "expected": "Rome.",
+          "answer": "Rome.",
+          "correct": true
+        },
+        {
+          "question": "What kind of pet does Ben own?",
+          "expected": "A dog.",
+          "answer": "A doctor tuted.",
+          "correct": false
+        }
+      ],
+      "if.txt": 96.44565960355435,
+      "gunga_din.txt": 97.73972602739725
+    },
+    {
+      "step": 20010,
+      "train": 26,
+      "test": 9,
+      "answers": [
+        {
+          "question": "Who was Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "A novelist.",
+          "correct": false
+        },
+        {
+          "question": "Who is Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "What did Gunga Din carry?",
+          "expected": "Water.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "Where did Gunga Din serve?",
+          "expected": "India.",
+          "answer": "India.",
+          "correct": true
+        },
+        {
+          "question": "Who brought water to the soldiers?",
+          "expected": "Gunga Din.",
+          "answer": "A shepherd looks after sheep.",
+          "correct": false
+        },
+        {
+          "question": "What is a bhisti?",
+          "expected": "A water carrier.",
+          "answer": "A bird.",
+          "correct": false
+        },
+        {
+          "question": "Who is Rikki-Tikki-Tavi?",
+          "expected": "A mongoose.",
+          "answer": "Yeanustesday.",
+          "correct": false
+        },
+        {
+          "question": "What was Rikki-Tikki?",
+          "expected": "A mongoose.",
+          "answer": "Anka.",
+          "correct": false
+        },
+        {
+          "question": "Who was Teddy?",
+          "expected": "A young boy.",
+          "answer": "A poet.",
+          "correct": false
+        },
+        {
+          "question": "Who was Nag?",
+          "expected": "A cobra.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "Who was Nagaina?",
+          "expected": "Nag's wife.",
+          "answer": "A turtalis.",
+          "correct": false
+        },
+        {
+          "question": "What was Darzee?",
+          "expected": "A tailorbird.",
+          "answer": "composer.",
+          "correct": false
+        },
+        {
+          "question": "What did Mozart do?",
+          "expected": "He composed music.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "What kind of animal is the mongoose?",
+          "expected": "A mammal.",
+          "answer": "A mammal.",
+          "correct": true
+        },
+        {
+          "question": "Which city is the capital of Italy?",
+          "expected": "Rome.",
+          "answer": "Rome.",
+          "correct": true
+        },
+        {
+          "question": "Which country has Paris as its capital?",
+          "expected": "France.",
+          "answer": "France.",
+          "correct": true
+        },
+        {
+          "question": "What is the job of a baker?",
+          "expected": "A baker bakes bread.",
+          "answer": "Breazbarrrad.",
+          "correct": false
+        },
+        {
+          "question": "Where is Ada's home?",
+          "expected": "Rome.",
+          "answer": "A dentist.",
+          "correct": false
+        },
+        {
+          "question": "Which pet belongs to Ben?",
+          "expected": "A dog.",
+          "answer": "A dog.",
+          "correct": true
+        },
+        {
+          "question": "What is the sum of 5 and 3?",
+          "expected": "8.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 1?",
+          "expected": "12.",
+          "answer": "12.",
+          "correct": true
+        },
+        {
+          "question": "What is 11 plus 2?",
+          "expected": "13.",
+          "answer": "12.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 3?",
+          "expected": "14.",
+          "answer": "13.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 4?",
+          "expected": "15.",
+          "answer": "2.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 5?",
+          "expected": "16.",
+          "answer": "5.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 6?",
+          "expected": "17.",
+          "answer": "6.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 7?",
+          "expected": "18.",
+          "answer": "7.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 8?",
+          "expected": "19.",
+          "answer": "9.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 9?",
+          "expected": "20.",
+          "answer": "19.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 10?",
+          "expected": "21.",
+          "answer": "10.",
+          "correct": false
+        },
+        {
+          "question": "What was Mozart's occupation?",
+          "expected": "A composer.",
+          "answer": "Ineland.",
+          "correct": false
+        },
+        {
+          "question": "What kind of music did Mozart write?",
+          "expected": "Classical music.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "In which city was Mozart born?",
+          "expected": "Salzburg.",
+          "answer": "Salzburg.",
+          "correct": true
+        },
+        {
+          "question": "What did the soldiers receive from Din?",
+          "expected": "Water.",
+          "answer": "Cuse.",
+          "correct": false
+        },
+        {
+          "question": "What job did Gunga Din have?",
+          "expected": "A water carrier.",
+          "answer": "A carried.",
+          "correct": false
+        },
+        {
+          "question": "What class of animal is a mongoose?",
+          "expected": "A mammal.",
+          "answer": "A mammal.",
+          "correct": true
+        },
+        {
+          "question": "Which city is Italy's capital?",
+          "expected": "Rome.",
+          "answer": "Belgiers.",
+          "correct": false
+        },
+        {
+          "question": "What country has its capital in Paris?",
+          "expected": "France.",
+          "answer": "A reptile.",
+          "correct": false
+        },
+        {
+          "question": "What food can a baker make?",
+          "expected": "Bread.",
+          "answer": "A painter.",
+          "correct": false
+        },
+        {
+          "question": "What instrument helps us find north?",
+          "expected": "A compass.",
+          "answer": "A fish.",
+          "correct": false
+        },
+        {
+          "question": "In what city does Ada live?",
+          "expected": "Rome.",
+          "answer": "Rome.",
+          "correct": true
+        },
+        {
+          "question": "What kind of pet does Ben own?",
+          "expected": "A dog.",
+          "answer": "A docksed.",
+          "correct": false
+        }
+      ],
+      "if.txt": 95.48872180451127,
+      "gunga_din.txt": 96.57534246575342
+    },
+    {
+      "step": 20020,
+      "train": 27,
+      "test": 8,
+      "answers": [
+        {
+          "question": "Who was Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "Who is Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "What did Gunga Din carry?",
+          "expected": "Water.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "Where did Gunga Din serve?",
+          "expected": "India.",
+          "answer": "India.",
+          "correct": true
+        },
+        {
+          "question": "Who brought water to the soldiers?",
+          "expected": "Gunga Din.",
+          "answer": "A shepherd looks after sheep.",
+          "correct": false
+        },
+        {
+          "question": "What is a bhisti?",
+          "expected": "A water carrier.",
+          "answer": "A bird.",
+          "correct": false
+        },
+        {
+          "question": "Who is Rikki-Tikki-Tavi?",
+          "expected": "A mongoose.",
+          "answer": "Yeanustesday.",
+          "correct": false
+        },
+        {
+          "question": "What was Rikki-Tikki?",
+          "expected": "A mongoose.",
+          "answer": "Anka.",
+          "correct": false
+        },
+        {
+          "question": "Who was Teddy?",
+          "expected": "A young boy.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "Who was Nag?",
+          "expected": "A cobra.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "Who was Nagaina?",
+          "expected": "Nag's wife.",
+          "answer": "A turtalis.",
+          "correct": false
+        },
+        {
+          "question": "What was Darzee?",
+          "expected": "A tailorbird.",
+          "answer": "composer.",
+          "correct": false
+        },
+        {
+          "question": "What did Mozart do?",
+          "expected": "He composed music.",
+          "answer": "C Acomposer.",
+          "correct": false
+        },
+        {
+          "question": "What kind of animal is the mongoose?",
+          "expected": "A mammal.",
+          "answer": "A mammal.",
+          "correct": true
+        },
+        {
+          "question": "Which city is the capital of Italy?",
+          "expected": "Rome.",
+          "answer": "Rome.",
+          "correct": true
+        },
+        {
+          "question": "Which country has Paris as its capital?",
+          "expected": "France.",
+          "answer": "France.",
+          "correct": true
+        },
+        {
+          "question": "What is the job of a baker?",
+          "expected": "A baker bakes bread.",
+          "answer": "Breazbarrrad.",
+          "correct": false
+        },
+        {
+          "question": "Where is Ada's home?",
+          "expected": "Rome.",
+          "answer": "A dentist.",
+          "correct": false
+        },
+        {
+          "question": "Which pet belongs to Ben?",
+          "expected": "A dog.",
+          "answer": "A dock.",
+          "correct": false
+        },
+        {
+          "question": "What is the sum of 5 and 3?",
+          "expected": "8.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 1?",
+          "expected": "12.",
+          "answer": "12.",
+          "correct": true
+        },
+        {
+          "question": "What is 11 plus 2?",
+          "expected": "13.",
+          "answer": "12.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 3?",
+          "expected": "14.",
+          "answer": "13.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 4?",
+          "expected": "15.",
+          "answer": "2.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 5?",
+          "expected": "16.",
+          "answer": "5.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 6?",
+          "expected": "17.",
+          "answer": "6.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 7?",
+          "expected": "18.",
+          "answer": "7.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 8?",
+          "expected": "19.",
+          "answer": "16.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 9?",
+          "expected": "20.",
+          "answer": "19.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 10?",
+          "expected": "21.",
+          "answer": "10.",
+          "correct": false
+        },
+        {
+          "question": "What was Mozart's occupation?",
+          "expected": "A composer.",
+          "answer": "Ineland.",
+          "correct": false
+        },
+        {
+          "question": "What kind of music did Mozart write?",
+          "expected": "Classical music.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "In which city was Mozart born?",
+          "expected": "Salzburg.",
+          "answer": "Salzburg.",
+          "correct": true
+        },
+        {
+          "question": "What did the soldiers receive from Din?",
+          "expected": "Water.",
+          "answer": "Cuse.",
+          "correct": false
+        },
+        {
+          "question": "What job did Gunga Din have?",
+          "expected": "A water carrier.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "What class of animal is a mongoose?",
+          "expected": "A mammal.",
+          "answer": "A mammal.",
+          "correct": true
+        },
+        {
+          "question": "Which city is Italy's capital?",
+          "expected": "Rome.",
+          "answer": "Belgiers.",
+          "correct": false
+        },
+        {
+          "question": "What country has its capital in Paris?",
+          "expected": "France.",
+          "answer": "A fish.",
+          "correct": false
+        },
+        {
+          "question": "What food can a baker make?",
+          "expected": "Bread.",
+          "answer": "Bright.",
+          "correct": false
+        },
+        {
+          "question": "What instrument helps us find north?",
+          "expected": "A compass.",
+          "answer": "A fish.",
+          "correct": false
+        },
+        {
+          "question": "In what city does Ada live?",
+          "expected": "Rome.",
+          "answer": "Rome.",
+          "correct": true
+        },
+        {
+          "question": "What kind of pet does Ben own?",
+          "expected": "A dog.",
+          "answer": "A docksed.",
+          "correct": false
+        }
+      ],
+      "if.txt": 93.36978810663021,
+      "gunga_din.txt": 94.93150684931507
+    },
+    {
+      "step": 20030,
+      "train": 27,
+      "test": 8,
+      "answers": [
+        {
+          "question": "Who was Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "Who is Gunga Din?",
+          "expected": "A water carrier.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "What did Gunga Din carry?",
+          "expected": "Water.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "Where did Gunga Din serve?",
+          "expected": "India.",
+          "answer": "India.",
+          "correct": true
+        },
+        {
+          "question": "Who brought water to the soldiers?",
+          "expected": "Gunga Din.",
+          "answer": "A shepherd looks after sheep.",
+          "correct": false
+        },
+        {
+          "question": "What is a bhisti?",
+          "expected": "A water carrier.",
+          "answer": "A bird.",
+          "correct": false
+        },
+        {
+          "question": "Who is Rikki-Tikki-Tavi?",
+          "expected": "A mongoose.",
+          "answer": "Yeanustesday.",
+          "correct": false
+        },
+        {
+          "question": "What was Rikki-Tikki?",
+          "expected": "A mongoose.",
+          "answer": "Anka.",
+          "correct": false
+        },
+        {
+          "question": "Who was Teddy?",
+          "expected": "A young boy.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "Who was Nag?",
+          "expected": "A cobra.",
+          "answer": "A composer.",
+          "correct": false
+        },
+        {
+          "question": "Who was Nagaina?",
+          "expected": "Nag's wife.",
+          "answer": "A noveist.",
+          "correct": false
+        },
+        {
+          "question": "What was Darzee?",
+          "expected": "A tailorbird.",
+          "answer": "composer.",
+          "correct": false
+        },
+        {
+          "question": "What did Mozart do?",
+          "expected": "He composed music.",
+          "answer": "C Acomposer.",
+          "correct": false
+        },
+        {
+          "question": "What kind of animal is the mongoose?",
+          "expected": "A mammal.",
+          "answer": "A mammal.",
+          "correct": true
+        },
+        {
+          "question": "Which city is the capital of Italy?",
+          "expected": "Rome.",
+          "answer": "Rome.",
+          "correct": true
+        },
+        {
+          "question": "Which country has Paris as its capital?",
+          "expected": "France.",
+          "answer": "France.",
+          "correct": true
+        },
+        {
+          "question": "What is the job of a baker?",
+          "expected": "A baker bakes bread.",
+          "answer": "Breazbarrrad.",
+          "correct": false
+        },
+        {
+          "question": "Where is Ada's home?",
+          "expected": "Rome.",
+          "answer": "A dentist.",
+          "correct": false
+        },
+        {
+          "question": "Which pet belongs to Ben?",
+          "expected": "A dog.",
+          "answer": "A dock.",
+          "correct": false
+        },
+        {
+          "question": "What is the sum of 5 and 3?",
+          "expected": "8.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 1?",
+          "expected": "12.",
+          "answer": "12.",
+          "correct": true
+        },
+        {
+          "question": "What is 11 plus 2?",
+          "expected": "13.",
+          "answer": "12.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 3?",
+          "expected": "14.",
+          "answer": "13.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 4?",
+          "expected": "15.",
+          "answer": "2.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 5?",
+          "expected": "16.",
+          "answer": "5.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 6?",
+          "expected": "17.",
+          "answer": "6.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 7?",
+          "expected": "18.",
+          "answer": "7.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 8?",
+          "expected": "19.",
+          "answer": "16.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 9?",
+          "expected": "20.",
+          "answer": "19.",
+          "correct": false
+        },
+        {
+          "question": "What is 11 plus 10?",
+          "expected": "21.",
+          "answer": "10.",
+          "correct": false
+        },
+        {
+          "question": "What was Mozart's occupation?",
+          "expected": "A composer.",
+          "answer": "Ineland.",
+          "correct": false
+        },
+        {
+          "question": "What kind of music did Mozart write?",
+          "expected": "Classical music.",
+          "answer": "Walistenm.",
+          "correct": false
+        },
+        {
+          "question": "In which city was Mozart born?",
+          "expected": "Salzburg.",
+          "answer": "Salzburg.",
+          "correct": true
+        },
+        {
+          "question": "What did the soldiers receive from Din?",
+          "expected": "Water.",
+          "answer": "Custem.",
+          "correct": false
+        },
+        {
+          "question": "What job did Gunga Din have?",
+          "expected": "A water carrier.",
+          "answer": "India.",
+          "correct": false
+        },
+        {
+          "question": "What class of animal is a mongoose?",
+          "expected": "A mammal.",
+          "answer": "A mammal.",
+          "correct": true
+        },
+        {
+          "question": "Which city is Italy's capital?",
+          "expected": "Rome.",
+          "answer": "Belgiers.",
+          "correct": false
+        },
+        {
+          "question": "What country has its capital in Paris?",
+          "expected": "France.",
+          "answer": "A fish.",
+          "correct": false
+        },
+        {
+          "question": "What food can a baker make?",
+          "expected": "Bread.",
+          "answer": "Bright.",
+          "correct": false
+        },
+        {
+          "question": "What instrument helps us find north?",
+          "expected": "A compass.",
+          "answer": "A fish.",
+          "correct": false
+        },
+        {
+          "question": "In what city does Ada live?",
+          "expected": "Rome.",
+          "answer": "Rome.",
+          "correct": true
+        },
+        {
+          "question": "What kind of pet does Ben own?",
+          "expected": "A dog.",
+          "answer": "A docksed.",
+          "correct": false
+        }
+      ],
+      "if.txt": 92.41285030758715,
+      "gunga_din.txt": 94.45205479452055
+    }
+  ],
+  "trainCount": 27,
+  "testCount": 42,
+  "overlap": 0,
+  "trainVersion": "452d9dbafc2e0821f8f141eb61469f7a9e9d66eed2d561f31e5be7c2652bc43b",
+  "testVersion": "65f6f34d894de3c3288e5178f8b3132eed920af6436e564ebc1e08a31c0519f3",
+  "poemVersion": "ab637f1aa1bb72fb3271ba0f0fa44821c01d72c1ab2798f2f5dc4d7f9b700220"
+}

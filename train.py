@@ -178,7 +178,7 @@ def train(run):
             sequence = torch.tensor(list((prompt + answer + '\n').encode('ascii')))
             inputs[row, :len(sequence)-1] = sequence[:-1]
             targets[row, len(prompt)-1:len(sequence)-1] = sequence[len(prompt):]
-    review = settings.get('lesson') == 'answers'
+    review = settings.get('lesson') == 'answers' or bool(settings.get('correction', {}).get('poems'))
     if review:
         ids = torch.tensor(list((run / 'review.txt').read_bytes()))
     optimizer = torch.optim.AdamW(model.parameters(), lr=settings['rate'])
@@ -224,6 +224,9 @@ def train(run):
         saved.append(step)
 
     def finish(status):
+        if settings.get('suite'):
+            report(status)
+            return
         # Freeze training measurements before scoring the saved file.
         report('Evaluating')
         path = run / 'status.json'

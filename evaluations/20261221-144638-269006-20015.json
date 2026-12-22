@@ -1,0 +1,33 @@
+{
+  "checkpoint": "20261221-144638-269006/20015.pt",
+  "results": [
+    {
+      "text": "gunga_din.txt",
+      "sha256": "50937817c5516e661ed7bff93c2e75753d7a132bcfb42a891c022949c7033ae4",
+      "correct": 2819,
+      "total": 2920,
+      "longest": 195,
+      "exact": 28,
+      "lines": 85,
+      "prompt": "You may talk o'",
+      "continuation": 3,
+      "expected": "n",
+      "predicted": "v",
+      "loss": 0.12319410103437019
+    },
+    {
+      "text": "if.txt",
+      "sha256": "5df451daac670407207fa1d69a52d16f371177ae45a3b9c27db2998436a3d8d6",
+      "correct": 1397,
+      "total": 1463,
+      "longest": 111,
+      "exact": 6,
+      "lines": 32,
+      "prompt": "If you can keep",
+      "continuation": 12,
+      "expected": "h",
+      "predicted": "e",
+      "loss": 0.1568198606565401
+    }
+  ]
+}

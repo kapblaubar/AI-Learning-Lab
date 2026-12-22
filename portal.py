@@ -73,9 +73,11 @@ def catalog():
     for key, run in runs.items():
         folder = train.ROOT/'checkpoints'/key
         meta = reports.read(folder/'station.json')
+        settings = reports.read(folder/'settings.json')
         run.update(notes=meta.get('notes',''), archived=meta.get('archived',False),
                    steps=[], size=sum(p.stat().st_size for p in folder.iterdir() if p.is_file()),
-                   sources=reports.read(folder/'settings.json').get('sources', []))
+                   suite=settings.get('suite'), correction=settings.get('correction'),
+                   sources=settings.get('sources', []))
     scores = {}
     for path in sorted(reports.entries('report').values()):
         report = reports.read(path)
@@ -108,17 +110,27 @@ def descendants(key, runs):
 def plan(key, mode):
     files = train.checkpoints()
     runs = train.run_catalog(files)
-    if key not in runs or mode not in ('branch','model','trim'):
+    if key not in runs or mode not in ('branch','model','trim','trim_branch'):
         raise ValueError('Choose a saved station and deletion type.')
-    keys = descendants(key, runs) if mode == 'branch' else {key}
+    keys = descendants(key, runs) if mode in ('branch', 'trim_branch') else {key}
     folders = reports.entries('run')
     paths = []
     removed = set()
-    if mode == 'trim':
-        steps = [s for s,p in files.items() if p.parent == folders[key]]
+    trimming = mode in ('trim', 'trim_branch')
+    trimmed = []
+    if trimming:
+        steps = {k: [] for k in sorted(keys)}
+        for step, path in files.items():
+            if path.parent.name in keys and path.parent == folders[path.parent.name]:
+                steps[path.parent.name].append(step)
         used = {r['parent'] for r in runs.values()}
         used.update(reports.read(p/'settings.json').get('parent') for p in reports.entries('run', True).values())
-        removed = set(steps[:-1]) - used
+        # train.checkpoints orders each run by numeric step.
+        for k, saved in steps.items():
+            unused = [s for s in saved[:-1] if s not in used]
+            if unused:
+                removed.update(unused)
+                trimmed.append(dict(name=runs[k]['name'], steps=[int(files[s].stem) for s in unused]))
         if not removed:
             raise ValueError('No unused intermediate steps to remove.')
         paths.extend(files[s] for s in sorted(removed))
@@ -138,7 +150,7 @@ def plan(key, mode):
         for p in sorted(reports.entries(kind).values()):
             item = reports.read(p)
             if (kind == 'poem' and item.get('checkpoint') in removed or
-                    kind == 'report' and mode != 'trim' and item.get('run') in keys):
+                    kind == 'report' and not trimming and item.get('run') in keys):
                 paths.append(p)
                 count += 1
     if any(p.is_symlink() or p.parent.is_symlink() or not p.is_file() for p in paths):
@@ -147,7 +159,9 @@ def plan(key, mode):
     summary = dict(names=[runs[k]['name'] for k in sorted(keys)], steps=len(removed),
                    reports=count, size=sum(s[2] for s in signature),
                    detached=[r['name'] for k,r in runs.items() if k not in keys and r['parent'] in removed])
-    return summary, signature, paths, ([] if mode == 'trim' else [folders[k] for k in sorted(keys, reverse=True)])
+    if trimming:
+        summary['trimmed'] = trimmed
+    return summary, signature, paths, ([] if trimming else [folders[k] for k in sorted(keys, reverse=True)])
 
 
 def manage(body):

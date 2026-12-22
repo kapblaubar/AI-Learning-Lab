@@ -1,32 +1,47 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Playground · AI Learning Lab</title>
+<title>Interact · AI Learning Lab</title>
 <style>
-body{margin:6vh auto;padding:0 5%;max-width:760px;background:#f8f5ec;color:#183d37;font:16px/1.5 system-ui}
-h1{font:normal 48px Georgia;margin:12px 0}small{letter-spacing:2px;font-weight:bold}
+body{margin:0;background:#f3f5f4;color:#152d36;font:15px/1.5 system-ui,sans-serif}
+main{margin:auto;max-width:920px;padding:22px 4%}
+h1{font-size:32px;letter-spacing:-1px;margin:0 0 14px}
+a{color:#00685d}
 section{display:flex;flex-wrap:wrap;gap:16px;margin:20px 0;align-items:center}
-label{display:grid;gap:6px}select,button,textarea{padding:12px;border-radius:7px;border:1px solid #aec2b8;background:#fffef9;color:inherit;font:inherit}
+label{display:grid;gap:6px;min-width:0;max-width:100%}select{min-width:0;max-width:100%}select,button,textarea{padding:12px;border-radius:7px;border:1px solid #aec2b8;background:white;color:inherit;font:inherit}
 textarea,pre{font:21px/1.55 Georgia;width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere}
-button{cursor:pointer}button:first-child{background:#165649;color:white}button:disabled{opacity:.5}
+button{cursor:pointer}button:first-child{background:#007565;color:white}button:disabled{opacity:.5}
 pre{border-left:3px solid #c68545;padding-left:18px}span{color:#984510}
 </style>
-<nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><a style="color:inherit" href="/#map">Model map</a> <a href="/training" target="_blank" rel="noopener" style="float:right;background:#165649;color:white;padding:10px;border-radius:7px">Train a model ↗</a><a style="color:inherit" href="/evaluation" target="_blank" rel="noopener">Test poems ↗</a> <a style="color:inherit" href="/knowledge" target="_blank" rel="noopener">Questions & answers ↗</a> <a style="color:inherit" href="/experiments" target="_blank" rel="noopener">Results ↗</a></nav>
-<small>AI LEARNING LAB &nbsp; / &nbsp; RUDYARD KIPLING</small>
-<h1>Playground</h1>
-Try a poem here. To check what the model learned, open <a href="/experiments" style="color:inherit">Results</a>. To ask questions, use <a href="/knowledge" style="color:inherit">Questions &amp; answers</a>.
+<!-- navigation -->
+<main>
+<h1>Interact</h1>
+Choose a saved model and enter a word, sentence or passage. <b>Next character</b> shows one decision. <b>Generate 120 characters</b> continues your text and searches the model’s training history for matching passages. For formatted questions, use <a href="/#test">Test</a>.
 <section><label>Saved model<select id="model"></select></label>
-<label>Compare output with<select id="comparison"></select></label>
-<label>Randomness <output id="value">0.3</output><input type="range" id="temp" min="0" max="1.5" step=".1" value=".3"></label></section>
+<label>Optional comparison<select id="comparison"></select></label>
+<label>Randomness <output id="value">0.3</output><input type="range" id="temp" aria-describedby="tempHelp" min="0" max="1.5" step=".1" value=".3"></label></section>
+<aside style="background:#e7efe8;padding:14px;border-radius:8px">
+<b>How will randomness change the result?</b>
+<p id="tempHelp" aria-live="polite"></p>
+<details><summary>Try the same prompt at 0, 0.3 and 1</summary>
+<p>Enter a short phrase of your choice and press <b>Next character</b> several times at each setting. Keep the same model and prompt. At 0 the winner repeats. At 0.3 the favorite usually has a stronger lead than at 1. At 1 the other characters get their usual chances. A few draws can still give the same result.</p>
+<p>To test recall, use the opening words of a passage from training. Then try a longer opening at the same setting. More context can narrow the choices. Neither the comparison text nor the slider changes the trained weights.</p>
+</details></aside>
 <p id="trainingInfo"></p>
 <a id="continueLink" target="_blank" rel="noopener" style="color:inherit">Continue training this checkpoint ↗</a>
-<label>Prompt<textarea id="promptText" rows="3" maxlength="10000">If you can keep</textarea></label>
-<section><button id="go">Generate 120 characters</button><button id="next">Next character</button><button id="more" disabled>Use result as prompt</button></section>
+<label>Prompt<textarea id="promptText" rows="3" maxlength="10000" placeholder="Type the text you want the model to continue"></textarea></label>
+<p id="comparisonHelp"></p>
+<div id="customBox" hidden><label>Expected continuation<textarea id="continuation" rows="2" maxlength="120" placeholder="Include the first space or punctuation if needed"></textarea></label>
+For example, if the prompt ends with “The sky is”, enter “ blue.” including the leading space. Only the prompt goes into the model.</div>
+<section><button id="go">Generate 120 characters</button><button id="next">Next character</button><button id="zero">Set randomness to 0</button><button id="more" disabled>Use result as prompt</button></section>
 <div id="status" role="status"></div>
 <pre id="result"></pre>
 <div hidden id="nav">
 <button id="prev">Previous</button> <button id="forward">Next</button>
 <button id="jump">First difference</button>
+<div id="repair"></div>
+<details id="evidence"><summary>Where did this come from?</summary><div id="matches"></div></details>
+<div id="why" hidden></div>
 <h3 id="position"></h3><b id="decision"></b>
 <div id="odds"></div><div id="sampling"></div>
 </div>
@@ -34,9 +49,18 @@ Try a poem here. To check what the model learned, open <a href="/experiments" st
 #result .letter{padding:0;border:none;font:inherit;color:#984510;background:transparent;border-radius:2px;vertical-align:baseline}
 #result .different{box-shadow:inset 0 -2px #ba562a}
 #result .letter:hover{background:#ffe2b8}
-#result [aria-pressed=true]{color:white;background:#165649;outline:2px solid #165649}
+#result [aria-pressed=true]{color:white;background:#007565;outline:2px solid #165649}
 .prob{display:grid;grid-template-columns:6em 1fr 5em 6em;gap:4px;align-items:center;font:14px/2 system-ui;font-variant-numeric:tabular-nums}
 meter{width:100%}
+#repair{background:#e7efe8;padding:1px 16px 16px;margin:16px 0}#repair button{margin:3px}#repair summary{margin-top:12px;cursor:pointer}
+#evidence{margin:16px 0;padding:14px;background:#fffdf7;overflow-wrap:anywhere}
+#evidence summary{cursor:pointer;font-weight:bold}
+#evidence button{margin:12px 0 4px;text-align:left}
+#evidence ul{margin:6px 0;padding-left:20px;font-size:14px}
+.passage{white-space:pre-wrap;font:20px/1.7 Georgia}
+.match0,.match1{color:#183d37;background:#bce6d9}
+.match1{background:#ffe0ab}
+#why{background:#fffdf7;border-left:4px solid #ba562a;padding:1px 16px;margin:16px 0;overflow-wrap:anywhere}
 #sampling{font-size:14px}
 article{margin-top:30px;border-top:2px solid #165649;font-size:15px}
 h2,h3{font-family:Georgia;font-weight:normal;margin-bottom:8px}
@@ -51,14 +75,16 @@ th{position:sticky;top:0;background:#e1ebe2}
 </style>
 <article>
 <h2>Inside the selected prediction</h2>
-<div id="guide">Try “keep” with Next character to trace how the model processes “p”.</div>
+<div id="guide">Use Next character to trace how the model processes the final character of your prompt.</div>
 <div hidden id="panel">
 <p id="facts"></p>
 <h3>1. From character to vector</h3>
+<p>The same letter can play different roles. Its position changes the numbers that enter the first block.</p>
 <p id="lookup"></p>
 <label style="display:inline">Follow dimension <select id="dimension"></select></label>
 <p id="addition"></p>
 <h3>2. Through the transformer blocks</h3>
+<p>Try two prompts ending with the same character. Attention lets earlier letters change how the model represents it.</p>
 <p>Read down each column. Block 1 passes its entire output vector to Block 2. The selected dimension is one coordinate of that vector. Attention mixes information from different positions, and the feed-forward network mixes dimensions at each position.</p>
 <div class="scroll"><table id="journey"></table></div>
 <p>Each block adds attention to its input and normalizes the sum. Then it expands the vector to four times its size, applies GELU (a nonlinear function), and projects back to its original size. The block adds this update and normalizes again.</p>
@@ -75,10 +101,12 @@ th{position:sticky;top:0;background:#e1ebe2}
 <div class="scroll"><table id="vectors"></table></div></details>
 </details>
 <h3>3. From the final vector to a score</h3>
+<p>A higher score means the model favors that character. A positive score alone tells you little until you compare it with the other scores.</p>
 <p id="readout"></p>
 <details><summary>See every contribution to the chosen character’s score</summary>
 <div class="scroll"><table id="products"></table></div></details>
 <h3>4. From scores to the next character</h3>
+<p>Lower randomness concentrates probability on the leading choices. It can make a mistaken prediction more likely too.</p>
 <p id="softmax"></p>
 <p id="chosen"></p>
 </div>
@@ -100,6 +128,7 @@ th{position:sticky;top:0;background:#e1ebe2}
 <table id="storage"></table>
 <p>These sizes count one copy of the weights and biases. They are part of the process memory above.</p>
 </details>
+</main>
 <script>
 function drawTable(id,headers,rows){
  const table=el(id)
@@ -180,15 +209,27 @@ function showTrace(run){
 </script>
 <script>
 const el=id=>document.getElementById(id)
+function zeroRandomness(){
+ el('temp').value=0
+ explainTemperature()
+ clearResult()
+}
+el('zero').onclick=zeroRandomness
 async function refreshModels(){
  const data=await (await fetch('/settings')).json()
  const files=data.models
  const comparison=el('comparison')
- const old=comparison.value||'if.txt'
- comparison.replaceChildren(...data.texts.map(t=>new Option(data.titles[t],t)))
- if(data.texts.includes(old))comparison.value=old
+ const old=comparison.options.length?comparison.value:"auto"
+ comparison.replaceChildren(new Option('Find matching text automatically','auto'),new Option('No comparison',''),new Option('My own continuation','custom'),...data.texts.map(t=>new Option(data.titles[t],t)))
+ comparison.value=old
  const menu=el('model')
- const previous=menu.value||decodeURIComponent(location.hash.slice(1))
+ const [checkpoint,example]=location.hash.slice(1).split('?')
+ if(!menu.value && example){
+  const params=new URLSearchParams(example)
+  el('promptText').value=params.get('prompt')||(example==='example=keep'?'keep':'')
+  zeroRandomness()
+ }
+ const previous=menu.value||decodeURIComponent(checkpoint)||localStorage.station
  menu.replaceChildren()
  files.reverse().forEach(f=>{
   const [run,file]=f.split('/')
@@ -196,22 +237,42 @@ async function refreshModels(){
  })
  if(files.includes(previous)) menu.value=previous
  function describe(){
+  const custom=comparison.value==='custom'
+  el('customBox').hidden=!custom
+  el('comparisonHelp').textContent=comparison.value==='auto'?'A unique opening in a library text supplies the expected continuation automatically. Only your prompt goes into the model.':custom?'Paste only what should come next, up to 120 characters.':
+   comparison.value?'Use a unique excerpt from the selected text. Match capitalization, punctuation and spaces exactly.':
+   'For a side-by-side check, choose My own continuation or a built-in text under Optional comparison. Training matches work with any prompt.'
   const run=data.runs[menu.value.split('/')[0]]
   el('continueLink').hidden=!run
   if(!run)return
-  const destination=run.texts.includes('Knowledge Lab')?'/knowledge#':'/training#parent='
-  el('continueLink').href=destination+encodeURIComponent(menu.value)
+  menu.dataset.parent=run.parent||''
+  el('continueLink').href='/training#parent='+encodeURIComponent(menu.value)
   const material=run.texts.map(t=>data.titles[t]||t).join(' + ')
   const source=run.parent?data.runs[run.parent.split('/')[0]]?.name||run.parent:'fresh weights'
   el('trainingInfo').textContent='Run material · '+material+'  |  Started from '+source+
-    '  |  Comparing with '+data.titles[comparison.value]
+    '  |  '+(custom?'Comparing with your continuation':comparison.value==='auto'?'Automatic comparison':comparison.value?'Comparing with '+comparison.selectedOptions[0].text:'No comparison')
  }
- menu.onchange=comparison.onchange=describe
+ menu.onchange=()=>{localStorage.station=menu.value;describe()}
+ comparison.onchange=describe
+ if(menu.value && !menu.dataset.initialized){
+  localStorage.station=menu.value
+  menu.dataset.initialized='true'
+ }
  describe()
 }
 refreshModels()
 window.addEventListener('focus',refreshModels)
-el('temp').oninput=()=>el('value').value=el('temp').value
+function explainTemperature(){
+ const t=Number(el('temp').value)
+ el('value').value=t
+ el('tempHelp').textContent='At '+t+', '+(t===0?
+  'the highest-scoring character wins every time. Use this to repeat a test. Even a wrong guess will repeat. The percentages below show what the chances would be at 1.':
+  t<1?'the model draws a character at random, favoring the leaders more strongly than at 1. Move closer to 0 for more repeatable text.':
+  t===1?'the model draws from the probabilities shown below. A character with a 20% chance should appear about once in five draws on average for the same input.':
+  'lower-ranked characters get more chances than at 1. Expect more variety and a greater risk of broken words or wandering off topic.')
+}
+el('temp').oninput=explainTemperature
+explainTemperature()
 function showResources(u,n){
  const ms=t=>(1000*t).toFixed(2)+' ms'
  const mib=k=>k===null?'Unavailable':(k/1024).toFixed(2)+' MiB'
@@ -240,15 +301,207 @@ let fullText=''
 function labelChar(c){
  return c===' '?'space':c==='\n'?'newline':JSON.stringify(c)
 }
+function explainDifference(prompt,data,first){
+ const box=el('why')
+ box.replaceChildren()
+ box.hidden=first<0
+ if(first<0)return
+ const {expected,rows}=data.steps[first]
+ const prefix=prompt+data.output.slice(0,first)
+ const actual=data.output[first]
+ const top=rows[0][0]
+ const rank=c=>rows.find(row=>row[0]===c)[2]
+ const add=(tag,text)=>{
+  const node=document.createElement(tag)
+  node.textContent=text
+  box.append(node)
+  return node
+ }
+ add('h3','Why did the text change at prediction '+(first+1)+'?')
+ add('p','After “'+prefix.slice(-48).replaceAll('\n','↵')+'” the reference continues with '+labelChar(expected)+' (rank '+rank(expected)+'). The model wrote '+labelChar(actual)+' (rank '+rank(actual)+').')
+ const reason=actual===top?
+  'The model chose its highest-ranked character.':
+  top===expected?
+  'The reference’s character ranked first, but random sampling picked another one. At zero randomness the model would follow the reference here.':
+  'Sampling picked a lower-ranked character. Even the top choice, '+labelChar(top)+', differs from the reference.'
+ add('p',reason+' Each new character goes back into the input, so one difference can change the rest of the passage.')
+ add('p','Each percentage below applies to one character at the selected position. Even 100.00% can be a rounded value.')
+ const options=Array.from(el('model').options).filter(o=>!o.selected)
+ if(!options.length)return
+ const label=add('label','Compare this exact prediction with another saved step')
+ const other=document.createElement('select')
+ other.id='otherStep'
+ other.add(new Option('Choose a checkpoint',''))
+ for(const option of options)other.add(new Option(option.text,option.value))
+ label.append(other)
+ const result=add('p','')
+ result.setAttribute('aria-live','polite')
+ const comparison=''
+ other.onchange=async()=>{
+  if(!other.value){result.textContent='';return}
+  other.disabled=true
+  result.textContent='Checking the same text at zero randomness…'
+  try{
+   const response=await fetch('/generate',{method:'POST',body:JSON.stringify({
+    checkpoint:other.value,prompt:prefix.slice(-data.metadata.config.context_length),count:1,temperature:0,comparison
+   })})
+   const replay=await response.json()
+   if(!response.ok)throw Error(replay.error)
+   result.textContent='With the same input and randomness off, the original checkpoint favors '+labelChar(top)+' and the comparison checkpoint chooses '+labelChar(replay.output)+'. '+(replay.output===expected?'The comparison matches the reference here.':'The comparison also differs from the reference here.')+' One prediction alone cannot establish why the weights changed.'
+  }catch(e){result.textContent=e.message}
+  finally{other.disabled=false}
+ }
+}
+function showMatches(prompt,output,matches,select){
+ const panel=el('matches')
+ panel.replaceChildren()
+ const add=(tag,text)=>{
+  const node=document.createElement(tag)
+  node.textContent=text
+  panel.append(node)
+  return node
+ }
+ el('evidence').open=!!matches && matches.spans.length>1
+ if(!matches){
+  add('p','Restart main.py and generate again to search saved training materials.')
+  return
+ }
+ const {spans,minimum,missing,searched}=matches
+ add('p','Searched '+searched+' saved training and review files along this model’s branch. Exact matches show shared wording. They cannot tell us which example caused a prediction.')
+ if(missing.length)add('p','Unavailable snapshots or branches · '+missing.join(', '))
+ if(!searched)return
+ if(!spans.length){
+  add('p','No exact stretch of '+minimum+' characters including generated text was found. Try a longer prompt or generate more characters.')
+  return
+ }
+ const passage=add('div','')
+ passage.className='passage'
+ let cursor=0
+ for(const [i,span] of spans.entries()){
+  const start=Math.max(0,span.start)
+  passage.append(output.slice(cursor,start))
+  const color='match'+i%2
+  const mark=document.createElement('mark')
+  mark.className=color
+  mark.textContent=output.slice(start,span.end)
+  passage.append(mark)
+  cursor=span.end
+  const range='Prediction'+(span.end===start+1?' '+span.end:'s '+(start+1)+'–'+span.end)
+  const button=add('button',range+' · '+(span.poems.join(' / ')||'Training text'))
+  button.className=color
+  button.onclick=()=>{select(start);el('position').scrollIntoView({block:'center'})}
+  if(span.start<0)add('div','Match includes the prompt ending “'+prompt.slice(span.start)+'”.')
+  const list=add('ul','')
+  for(const hit of span.hits){
+   const item=document.createElement('li')
+   item.textContent=hit.lesson+' · '+hit.file+' · '+hit.count+'×'
+   list.append(item)
+  }
+ }
+ passage.append(output.slice(cursor))
+ add('p','Choose a range to inspect its first generated character. Colors separate exact stretches of at least '+minimum+' characters. Counts cover each whole stretch. Plain text falls outside these matches.')
+}
+function repairOptions(data,first){
+ const box=el('repair')
+ box.replaceChildren()
+ const add=(tag,text)=>{
+  const node=document.createElement(tag)
+  node.textContent=text
+  box.append(node)
+  return node
+ }
+ const count=data.steps.length
+ const menu=el('model'), comparison=el('comparison')
+ const parent=menu.dataset.parent
+ const referenceLength=data.steps.filter(s=>s.expected!==null).length
+ function retry(text,checkpoint,reference){
+  add('button',text).onclick=()=>{
+   if(checkpoint)menu.value=checkpoint
+   if(reference)comparison.value=reference
+   menu.onchange()
+   zeroRandomness()
+   run(count)
+  }
+ }
+ add('h3',referenceLength?'Compared with '+data.referenceName:'Checking the continuation')
+ if(!referenceLength){
+  if(data.reference.comparison==='' && comparison.value!=='auto'){
+   add('p','Comparison is off. Choose automatic comparison to check against a saved text.')
+   return
+  }
+  add('p',data.match==='unique'?'The prompt ends at the end of the text. Start a few words earlier.':
+   data.match==='ambiguous'?'Several passages match. Include more words to identify the passage.':
+   'No exact passage found. Check spelling and spaces, or enter what should follow your prompt.')
+  add('button','Enter an expected continuation').onclick=()=>{
+   comparison.value='custom'
+   comparison.onchange()
+   clearResult()
+   el('continuation').focus()
+  }
+ }else if(first<0){
+  add('p','All '+referenceLength+' checked characters match. '+(referenceLength<count?'The remaining characters have no reference. ':'')+'Test another passage before assuming the model has learned the whole text.')
+  if(count===1)add('button','Check a longer passage').onclick=()=>run(120)
+ }else{
+  const step=data.steps[first]
+  const expectedFirst=step.rows[0][0]===step.expected
+  const expected=data.steps.map(s=>s.expected||'').join('')
+  const prompt=el('promptText').value
+  const excerpt=text=>(prompt+text).slice(Math.max(0,prompt.length+first-32),prompt.length+first+24)
+  add('p','The first difference is character '+(first+1)+'. The text calls for '+labelChar(step.expected)+', but the model wrote '+labelChar(data.output[first])+'.')
+  add('div','Expected · '+excerpt(expected))
+  add('div','Generated · '+excerpt(data.output))
+  add('p',data.metadata.temperature===0?
+   'Randomness is already zero. The model learned to favor the wrong character here. Repeating the same test will give the same answer.':
+   expectedFirst?'The correct character ranked first. Sampling picked a different one.':'The model favored a different character at this point.')
+ }
+ if(first>=0 && parent && Array.from(menu.options).some(o=>o.value===parent)){
+  const current=menu.value, prompt=el('promptText').value
+  const stepName='step '+Number.parseInt(parent.split('/')[1]).toLocaleString('en-US')
+  add('h3','Would an earlier model do better?')
+  add('p','This check uses randomness 0 for both models. Each picks its highest-scoring character every time, so a lucky draw cannot decide the comparison. Your original output stays above.')
+  const result=add('p','Checking both models against the same passage…')
+  result.setAttribute('aria-live','polite')
+  async function check(checkpoint){
+   const response=await fetch('/generate',{method:'POST',body:JSON.stringify({
+    checkpoint,prompt,count:referenceLength,temperature:0,...data.reference
+   })})
+   const replay=await response.json()
+   if(!response.ok)throw Error(replay.error)
+   const mismatch=replay.steps.findIndex((s,i)=>s.expected!==replay.output[i])
+   return mismatch<0?referenceLength:mismatch
+  }
+  async function compareEarlier(){
+   try{
+    const baseline=data.metadata.temperature===0?first:await check(current)
+    if(!result.isConnected || el('nav').hidden)return
+    const matched=await check(parent)
+    if(!result.isConnected || el('nav').hidden)return
+    result.textContent='Consecutive correct characters from the start at randomness 0 · current model '+baseline+'/'+referenceLength+' · earlier model at '+stepName+' '+matched+'/'+referenceLength+'.'
+    if(baseline===referenceLength){
+     add('p','Your current model matched the full reference at zero. Try that setting before switching models.')
+     retry('Rerun current model at 0')
+    }else if(matched>baseline){
+     add('p',matched===referenceLength?'The earlier model reproduced the full passage. Both saved models will remain available.':'The earlier model got farther but also made a mistake.')
+     retry('Use '+stepName+' at randomness 0',parent)
+    }else add('p','The earlier model did no better. Try including more of the preceding text in your prompt.')
+   }catch(e){result.textContent='Could not complete the comparison. '+e.message}
+  }
+  compareEarlier()
+ }else if(first>=0 && data.metadata.temperature!==0)retry('Retry this prompt at randomness 0')
+ if(referenceLength && first<0)return
+ const details=add('details','')
+ details.innerHTML='<summary>What if I need the model to learn the correction?</summary><p>If the correct passage is already in the Library, reuse it. Otherwise save it there. For a question, include the question and its correct answer in the same format you use for testing. Check for conflicting examples.</p><p>Train a new branch from a saved step. Include examples of skills you want to preserve alongside the correction. Save frequent checkpoints and repeat this test at randomness 0. Also test older material and a new prompt you kept out of training. Choose the step that works best across those tests.</p><p>Changing the prompt or selecting another checkpoint leaves your saved weights unchanged. For exact quotations, verify the source text directly.</p><a href="/#library">Open Library</a>'
+}
 function inspectRun(prompt,data){
  const {steps,output,metadata}=data
  fullText=prompt+output
  const differs=i=>steps[i].expected!==null && steps[i].expected!==output[i]
  const first=steps.findIndex((_,i)=>differs(i))
  const messages={
-  missing:'No exact prompt match in the poem. You can still inspect every prediction.',
-  ambiguous:'Several passages match. Try a longer prompt to compare with the poem.',
-  unique:'Underlines mark differences at the same character position in the poem. After an insertion or omission, later positions may be out of sync.'
+  none:'Open “Where did this come from?” to check for wording shared with training materials.',
+  missing:'No exact prompt match in the reference. You can still inspect every prediction.',
+  ambiguous:'Several passages match. Try a longer prompt to compare with the reference.',
+  unique:'Underlines mark differences at the same character position in the reference. After an insertion or omission, later positions may be out of sync.'
  }
  el('status').textContent='Select any orange character. ↵ marks a newline. '+messages[data.match]
  const buttons=steps.map((step,i)=>{
@@ -273,25 +526,32 @@ function inspectRun(prompt,data){
   el('forward').onclick=()=>select(i+1)
   el('position').textContent='Prediction '+(i+1)+' of '+steps.length
   el('decision').textContent='Generated '+labelChar(output[i])+
-    (expected!==null?' · Poem '+labelChar(expected):data.match==='unique'?' · End of poem reached':'')
+    (expected!==null?' · Expected '+labelChar(expected):data.match==='unique'?' · End of reference reached':'')
   el('odds').replaceChildren()
   for(const [char,p,rank] of rows){
    const row=document.createElement('div')
    row.className='prob'
    const bar=document.createElement('meter')
    bar.value=p
-   const tag=char===output[i]?(char===expected?'Both':'Generated'):char===expected?'Poem':''
+   const tag=char===output[i]?(char===expected?'Both':'Generated'):char===expected?'Expected':''
    row.append('#'+rank+' '+labelChar(char),bar,p<.0001?'<0.01%':(100*p).toFixed(2)+'%',tag)
    el('odds').append(row)
   }
   el('sampling').textContent=metadata.temperature===0?
-   'Greedy selection picks the highest score. Percentages show the distribution at temperature 1.':
+   'At 0, '+labelChar(output[i])+' wins every time for this input because it ranks first. The percentages show the chances at randomness 1. The winner needs no majority.':
    'Sampling at temperature '+metadata.temperature+'. The chosen character can rank below first.'
   showTrace({...metadata,...trace})
  }
- select(0)
+ repairOptions(data,first)
+ showMatches(prompt,output,data.matches,select)
+ explainDifference(prompt,data,first)
+ select(first<0?0:first)
 }
-el('more').onclick=()=>{el('promptText').value=fullText;clearResult()}
+el('more').onclick=()=>{
+ el('promptText').value=fullText
+ if(el('comparison').value==='custom')el('continuation').value=''
+ clearResult()
+}
 function clearResult(){
  el('resources').hidden=true
  el('nav').hidden=true
@@ -300,17 +560,35 @@ function clearResult(){
  for(const id of ['result','odds','status']) el(id).textContent=''
  el('more').disabled=true
 }
-for(const id of ['promptText','model','comparison','temp']) el(id).addEventListener('input',clearResult)
+for(const id of ['promptText','continuation','model','comparison','temp']) el(id).addEventListener('input',clearResult)
+async function findReference(prompt,count){
+ const menu=el('comparison')
+ if(menu.value!=='auto')return {name:menu.selectedOptions[0].text,reference:{comparison:menu.value,continuation:menu.value==='custom'?el('continuation').value:''}}
+ const response=await fetch('/materials')
+ if(!response.ok)throw Error('Could not load library texts for comparison.')
+ const items=Object.values(await response.json()).filter(item=>item.text.includes(prompt))
+ if(items.length!==1||items[0].text.indexOf(prompt)!==items[0].text.lastIndexOf(prompt))
+  return {reference:{comparison:''},match:items.length?'ambiguous':'missing'}
+ const {title,text}=items[0]
+ const offset=text.indexOf(prompt)+prompt.length
+ const continuation=text.slice(offset,offset+count)
+ return {name:title,reference:continuation?{comparison:'custom',continuation}:{comparison:''},match:'unique'}
+}
 async function run(count){
  const prompt=el('promptText').value
+ if(!prompt){el('status').textContent='Enter a prompt first.';return}
  const widgets=document.querySelectorAll('section button,select,textarea,input')
  clearResult()
  widgets.forEach(w=>w.disabled=true)
  el('status').textContent='Generating…'
  try{
- const r=await fetch('/generate',{method:'POST',body:JSON.stringify({prompt,count,temperature:+el('temp').value,checkpoint:el('model').value,comparison:el('comparison').value})})
+ const {name,reference,match}=await findReference(prompt,count)
+ const r=await fetch('/generate',{method:'POST',body:JSON.stringify({prompt,count,temperature:+el('temp').value,checkpoint:el('model').value,...reference})})
  const data=await r.json()
  if(!r.ok)throw Error(data.error)
+ data.referenceName=name
+ data.reference=reference
+ if(match)data.match=match
  inspectRun(prompt,data)
  showResources(data.usage,count)
  }catch(e){el('status').textContent=e.message}

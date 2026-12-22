@@ -1,0 +1,22 @@
+{
+  "id": "20261222-145211-032871",
+  "version": "20261222-145206-157849",
+  "name": "WA State Questions",
+  "checkpoint": "20261222-135538-090426/2000.pt",
+  "model": "US State FACTS \u00b7 step 2000",
+  "baseline": "20261222-135538-090426/1500.pt",
+  "original": "US State FACTS \u00b7 step 1500",
+  "correct": 0,
+  "total": 1,
+  "prior": 0,
+  "rows": [
+    {
+      "question": "Which City is Washington States Capitol?",
+      "expected": "Olympia",
+      "answer": "Sofis Stasterun Washington Steshestern Washington.",
+      "correct": false,
+      "before": "Non Sas Nousedashingt. Shat blue bag. Whe puts the bag on the table. Where is the ",
+      "outcome": "Still incorrect"
+    }
+  ]
+}

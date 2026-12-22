@@ -1,0 +1,62 @@
+{
+  "id": "20261221-154214-499409",
+  "version": "20261221-152037-093054",
+  "name": "Mozart and Gunga Din v2",
+  "checkpoint": "20261221-153940-524320/20040.pt",
+  "model": "Q&A \u00b7 Mozart and Gunga Din v2 \u00b7 LR 2.5e-05 \u00b7 step 20040",
+  "baseline": "20261221-153940-524320/20030.pt",
+  "original": "Q&A \u00b7 Mozart and Gunga Din v2 \u00b7 LR 2.5e-05 \u00b7 step 20030",
+  "correct": 3,
+  "total": 6,
+  "prior": 2,
+  "rows": [
+    {
+      "question": "What was Mozart's occupation?",
+      "expected": "A composer.",
+      "answer": "A composer.",
+      "correct": true,
+      "before": "Ineland.",
+      "outcome": "Improved"
+    },
+    {
+      "question": "In which city was Mozart born?",
+      "expected": "Salzburg.",
+      "answer": "Salzburg.",
+      "correct": true,
+      "before": "Salzburg.",
+      "outcome": "Retained"
+    },
+    {
+      "question": "Where did Gunga Din serve?",
+      "expected": "India.",
+      "answer": "India.",
+      "correct": true,
+      "before": "India.",
+      "outcome": "Retained"
+    },
+    {
+      "question": "What did Gunga Din carry?",
+      "expected": "Water.",
+      "answer": "India.",
+      "correct": false,
+      "before": "India.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "What is Gunga Din's age?",
+      "expected": "Very old.",
+      "answer": "India.",
+      "correct": false,
+      "before": "India.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "How old would you describe Gunga Din as being?",
+      "expected": "Very old.",
+      "answer": "India.",
+      "correct": false,
+      "before": "India.",
+      "outcome": "Still incorrect"
+    }
+  ]
+}

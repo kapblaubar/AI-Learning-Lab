@@ -1,0 +1,22 @@
+{
+  "id": "20261222-151309-356468",
+  "version": "20261222-151307-115460",
+  "name": "WA State Questions",
+  "checkpoint": "20261222-150407-031003/2000.pt",
+  "model": "Q&A \u00b7 Washington State Questions \u00b7 LR 2.5e-05 \u00b7 step 2000",
+  "baseline": "20261222-150407-031003/2005.pt",
+  "original": "Q&A \u00b7 Washington State Questions \u00b7 LR 2.5e-05 \u00b7 step 2005",
+  "correct": 0,
+  "total": 1,
+  "prior": 0,
+  "rows": [
+    {
+      "question": "Which City is Washington States Capitol?",
+      "expected": "Olympia",
+      "answer": "Sofis Stasterun Washington Steshestern Washington.",
+      "correct": false,
+      "before": "Sofistertertherd Washington Stestern Washingtes.",
+      "outcome": "Still incorrect"
+    }
+  ]
+}

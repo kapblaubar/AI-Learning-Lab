@@ -5,7 +5,10 @@ import selectors
 import sys
 import subprocess
 import portal
+from passage_matches import match_passages
 import knowledge
+import corrections
+import qa_suites
 import lab_reports
 from evaluate import REPORTS
 from train import BASE, checkpoints, prepare, publish, run_catalog, text_title
@@ -51,7 +54,11 @@ def training_status():
 def training_command(body):
     global active, worker
     action = body['action']
-    if action in ('start', 'teach', 'evaluate') and report_run == 'pdf' and experiment_status()['running']:
+    if action == 'diagnose':
+        return corrections.diagnose(body['checkpoint'], body['question'])
+    if action == 'verify-correction':
+        return corrections.compare(body['checkpoint'])
+    if action in ('start', 'teach', 'suite', 'correct', 'evaluate') and report_run == 'pdf' and experiment_status()['running']:
         raise ValueError('The PDF is being built. Wait for it to finish before starting a new run.')
     if action == 'evaluate':
         global evaluator, evaluating
@@ -61,15 +68,20 @@ def training_command(body):
         path = checkpoints()[evaluating]
         evaluator = subprocess.Popen([sys.executable, str(ROOT / 'evaluate.py'), str(path)])
         return evaluation_status()
-    if action in ('start', 'teach'):
+    if action in ('start', 'teach', 'suite', 'correct'):
         if worker and worker.poll() is None:
             raise ValueError('A run is already active')
         qa = knowledge.training_snapshot(body['version']) if action == 'teach' else None
-        if body['options'].get('lesson') in ('facts','reading','answers') and 'factsVersion' in body:
+        if action not in ('correct', 'suite') and body['options'].get('lesson') in ('facts','reading','answers') and 'factsVersion' in body:
             if body['factsVersion'] != lessons.fact_library()['version']:
                 raise ValueError('Facts changed. Refresh the page to review them before training.')
         materials = portal.snapshot(body['materials']) if 'materials' in body else None
-        run = prepare(body['options'], qa=qa, materials=materials)
+        if action == 'suite':
+            run = qa_suites.prepare(body)
+        elif action == 'correct':
+            run = corrections.prepare_branch(body)
+        else:
+            run = prepare(body['options'], qa=qa, materials=materials)
         with (run / 'worker.log').open('w') as log:
             worker = subprocess.Popen([sys.executable, str(ROOT / 'train.py'), str(run)],
                                       stdout=log, stderr=subprocess.STDOUT)
@@ -161,13 +173,14 @@ def inspection_bytes(steps):
 
 
 @torch.inference_mode()
-def generate(checkpoint, prompt, count, temperature, comparison='if.txt'):
+def generate(checkpoint, prompt, count, temperature, comparison='if.txt', continuation=''):
     if not prompt or len(prompt) > 10000 or not 1 <= count <= 512 or not 0 <= temperature <= 2:
         raise ValueError('Check prompt length, character count and temperature.')
     before = private_kib()
     start_time = time.perf_counter()
     cpu_start = time.process_time()
-    checkpoint_path = checkpoints()[checkpoint]
+    files = checkpoints()
+    checkpoint_path = files[checkpoint]
     state = torch.load(checkpoint_path, map_location='cpu', weights_only=True)
     config = ModelConfig(**state['config'])
     tokenizer = CharacterTokenizer(config)
@@ -183,12 +196,21 @@ def generate(checkpoint, prompt, count, temperature, comparison='if.txt'):
     allowed = torch.tensor([10, *range(32, 127)])
     # Compare by offset only when the prompt identifies one passage.
     sources = {p.name: p for p in (ROOT / 'data').glob('*.txt')}
-    poem = sources[comparison].read_text(encoding='ascii')
-    start = poem.find(prompt)
     reference = None
-    if start >= 0 and start == poem.rfind(prompt):
-        offset = start + len(prompt)
-        reference = poem[offset:offset + count]
+    match = 'none'
+    if comparison == 'custom':
+        if not continuation or any(c != '\n' and not 32 <= ord(c) <= 126 for c in continuation):
+            raise ValueError('Enter the expected continuation using plain ASCII text.')
+        reference = continuation[:count]
+        match = 'unique'
+    elif comparison:
+        source = sources[comparison].read_text(encoding='ascii')
+        start = source.find(prompt)
+        match = 'missing' if start < 0 else 'ambiguous'
+        if start >= 0 and start == source.rfind(prompt):
+            offset = start + len(prompt)
+            reference = source[offset:offset + count]
+            match = 'unique'
 
     steps = []
     metadata = dict(config=vars(config), temperature=temperature,
@@ -257,8 +279,12 @@ def generate(checkpoint, prompt, count, temperature, comparison='if.txt'):
                  trace_bytes=inspection_bytes(steps), weights=weights,
                  traced=loop_time, replay=replay_time if replay_ids == ids else None,
                  threads=torch.get_num_threads())
-    return dict(usage=usage, output=tokenizer.decode(ids[-count:]), steps=steps, metadata=metadata,
-                match='missing' if start < 0 else 'ambiguous' if reference is None else 'unique')
+    output = tokenizer.decode(ids[-count:])
+    matches = match_passages(checkpoint, prompt, output, files, run_catalog(files),
+                             {text_title(name): path.read_text('ascii')
+                              for name, path in sources.items()})
+    return dict(usage=usage, output=output, matches=matches, steps=steps, metadata=metadata,
+                match=match)
 
 
 class Playground(BaseHTTPRequestHandler):
@@ -270,9 +296,14 @@ class Playground(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def lab_page(self, filename):
+        page = (ROOT / filename).read_text()
+        navigation = (ROOT / 'navigation.html').read_text()
+        self.reply(page.replace('<!-- navigation -->', navigation), mime='text/html')
+
     def do_GET(self):
         if self.path in ('/', '/training'):
-            self.reply((ROOT/'portal.html').read_text(), mime='text/html')
+            self.lab_page('portal.html')
         elif self.path == '/map-data':
             self.reply(dict(runs=portal.catalog(), job=experiment_status()))
         elif self.path == '/materials':
@@ -323,14 +354,14 @@ class Playground(BaseHTTPRequestHandler):
             self.reply(dict(facts=lessons.fact_library(), lessons=lessons.TITLES, lastQA=last_qa, base=BASE, texts=texts, titles={n: text_title(n) for n in texts},
                             models=list(files), runs=runs))
         elif self.path == '/playground':
-            self.reply((ROOT / 'index.html').read_text(), mime='text/html')
+            self.lab_page('index.html')
         else:
             self.send_error(404)
 
     def do_POST(self):
         try:
             size = int(self.headers.get('Content-Length', '0'))
-            if self.path in ('/map-data', '/training', '/library', '/experiment-data', '/facts') and 0 < size <= 2000000:
+            if self.path in ('/map-data', '/training', '/suites', '/library', '/experiment-data', '/facts') and 0 < size <= 2000000:
                 if (self.headers.get('Content-Type') != 'application/json' or
                         self.headers.get('Origin') not in ALLOWED_ORIGINS):
                     return self.send_error(403)
@@ -344,6 +375,8 @@ class Playground(BaseHTTPRequestHandler):
                     if active and not active.exists():
                         active = None
                     return self.reply(result)
+                if self.path == '/suites':
+                    return self.reply(qa_suites.command(body))
                 if self.path == '/facts':
                     return self.reply(lessons.save_facts(body))
                 if self.path == '/experiment-data':

@@ -1,0 +1,6 @@
+{
+  "name": "Mozart and Gunga Din",
+  "version": "20261221-150658-278234",
+  "training": "Q: What was Mozart's profession?\nA: A composer.\n\nQ: Where was Mozart born?\nA: Salzburg.\n\nQ: In which country did Gunga Din serve?\nA: India.\n\nQ: What did Gunga Din deliver?\nA: Water.\n\n",
+  "testing": "Q: What was Mozart's occupation?\nA: A composer.\n\nQ: In which city was Mozart born?\nA: Salzburg.\n\nQ: Where did Gunga Din serve?\nA: India.\n\nQ: What did Gunga Din carry?\nA: Water.\n\n"
+}

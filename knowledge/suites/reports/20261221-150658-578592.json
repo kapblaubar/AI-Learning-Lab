@@ -1,0 +1,46 @@
+{
+  "id": "20261221-150658-578592",
+  "version": "20261221-150658-278234",
+  "name": "Mozart and Gunga Din",
+  "checkpoint": "20261221-141615-781069/20010.pt",
+  "model": "Correction \u00b7 Where did Gunga Din serve? \u00b7 LR 0.0001 \u00b7 step 20010",
+  "baseline": "20261218-192251-339583/20000.pt",
+  "original": "Version 0.2 \u00b7 4. Questions and answers \u00b7 LR 0.0005 \u00b7 step 20000",
+  "correct": 2,
+  "total": 4,
+  "prior": 1,
+  "rows": [
+    {
+      "question": "What was Mozart's occupation?",
+      "expected": "A composer.",
+      "answer": "Ineland.",
+      "correct": false,
+      "before": "A composer.",
+      "outcome": "Regressed"
+    },
+    {
+      "question": "In which city was Mozart born?",
+      "expected": "Salzburg.",
+      "answer": "Salzburg.",
+      "correct": true,
+      "before": "A composer.",
+      "outcome": "Improved"
+    },
+    {
+      "question": "Where did Gunga Din serve?",
+      "expected": "India.",
+      "answer": "India.",
+      "correct": true,
+      "before": "A hamad.",
+      "outcome": "Improved"
+    },
+    {
+      "question": "What did Gunga Din carry?",
+      "expected": "Water.",
+      "answer": "India.",
+      "correct": false,
+      "before": "A composer.",
+      "outcome": "Still incorrect"
+    }
+  ]
+}

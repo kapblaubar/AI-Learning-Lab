@@ -1,0 +1,62 @@
+{
+  "id": "20261222-140335-611410",
+  "version": "20261221-152037-093054",
+  "name": "Mozart and Gunga Din v2",
+  "checkpoint": "20261222-140330-045325/2010.pt",
+  "model": "Q&A \u00b7 Mozart and Gunga Din v2 \u00b7 LR 2.5e-05 (2) \u00b7 step 2010",
+  "baseline": "20261222-140330-045325/2000.pt",
+  "original": "Q&A \u00b7 Mozart and Gunga Din v2 \u00b7 LR 2.5e-05 (2) \u00b7 step 2000",
+  "correct": 0,
+  "total": 6,
+  "prior": 0,
+  "rows": [
+    {
+      "question": "What was Mozart's occupation?",
+      "expected": "A composer.",
+      "answer": "Washifififid Washingtorern Washiverrrrrrrrrrrrrrd Warsofin Washis shington Ste.",
+      "correct": false,
+      "before": "The green bought  cup. Today she is using it. What color is it? It is blue.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "In which city was Mozart born?",
+      "expected": "Salzburg.",
+      "answer": "Washirgern Washingtern Washingte.",
+      "correct": false,
+      "before": "The are on Sam he shelf. One is green books on the shelf. One is red. The other is whit? It ",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "Where did Gunga Din serve?",
+      "expected": "India.",
+      "answer": "orrrrdrrrdrrdrrrd Wayern Washiverrrrrrrrrrd Wan.",
+      "correct": false,
+      "before": "No, he at. Shere green map. She puts the map on the table. Where is the map? It is on the table.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "What did Gunga Din carry?",
+      "expected": "Water.",
+      "answer": "Washingtaster Washingter Wastern Washingte.",
+      "correct": false,
+      "before": "he as a red coat. She puts the coat on the table. Where is the coat? It is on the table.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "What is Gunga Din's age?",
+      "expected": "Very old.",
+      "answer": "ifrr Washington Stater Sterther Washernd Washingtern.",
+      "correct": false,
+      "before": "No, hat. He puts on the table. Where is the coat? It is on the table.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "How old would you describe Gunga Din as being?",
+      "expected": "Very old.",
+      "answer": "Washerungr Washington Stern Stashernd Washerngtern Washerernd Washington.",
+      "correct": false,
+      "before": "No, he left it at home. Tomorrow he will bring it back.",
+      "outcome": "Still incorrect"
+    }
+  ]
+}

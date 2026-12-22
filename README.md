@@ -30,7 +30,7 @@ Start the local server from the project directory.
 
 Open [the local lab](http://127.0.0.1:8765). Stop it with Ctrl+C.
 To train from the terminal, running `.venv/bin/python train.py` starts a
-fresh training run in a new timestamped directory. Refocus the playground to
+fresh training run in a new timestamped directory. Refocus Interact to
 discover new checkpoints. Training saves model weights, optimizer state, CPU random state and step
 number alongside the architecture configuration.
 
@@ -45,11 +45,15 @@ identify lab architectures and have no corresponding OpenAI GPT release.
 
 ## Model map
 
+The metro line connects five stations. **Models** opens the map. **Train**
+starts with **Train Materials** for text training. Continue with **Teach Q&A** using a trained checkpoint. Open **Knowledge Library** anytime to manage source texts. **Tests** includes Quick test,
+Regression tests and Results. **Interact** continues prompts and lets you
+inspect predictions. **Guides** opens the user and learning guides.
+
 Open [Model map](http://127.0.0.1:8765/) and select a station and saved step.
-**Create branch** uses exactly those weights. **Start from NULL** begins with
-fresh weights. Only **Start training** launches a new run. The original
+**Train**, **Test** and **Interact** use the selected checkpoint. Choose **Create new model** at the top of the Models map to open initial training with fresh weights. Only **Start training** launches a new run. The original
 [guided course](http://127.0.0.1:8765/course) and
-[token playground](http://127.0.0.1:8765/playground) remain available.
+[Interact](http://127.0.0.1:8765/playground) remain available.
 
 Use **Library** for facts, question sets and ASCII documents. Import plain
 text or paste it, name its collection, and save. Built-in texts can be
@@ -60,8 +64,7 @@ scores the run. **Results** compares individual steps.
 
 Archiving hides a branch on the map. Use **Show archived** to restore it.
 Under **Manage disk space**, preview permanent removal of one station, its
-whole branch, or intermediate checkpoints. Trimming keeps branch points,
-the last step and historical report scores. Deleting only a parent leaves
+whole branch, or intermediate checkpoints. Trim one model or include all descendants, even archived ones. Each model keeps branch points, its latest step and historical report scores. Deleting only a parent leaves
 its children under **Parent unavailable**. Library originals, Git history,
 Trash and saved PDF exports remain. Sizes count file contents before deletion.
 
@@ -131,7 +134,7 @@ excludes temporary work, allocator overhead and browser storage.
 ## Train from the original poem in your browser
 
 1. Start the server and open [Training Lab](http://127.0.0.1:8765/course)
-   in a new tab from the playground. No checkpoint is required to start.
+   in a new tab. No checkpoint is required to start.
 2. Choose **Restore original If— settings**. Check that the starting model
    is New model, seed 42, and only If— is checked. The defaults are 2,000
    steps, AdamW learning rate 0.003, eight passages per batch and saves
@@ -140,7 +143,7 @@ excludes temporary work, allocator overhead and browser storage.
    CPU and private memory. Pause keeps the worker in memory. Resume continues
    it. Stop and save finishes the current step and preserves a checkpoint.
    Leave the server running. Reopening the tab reconnects to that server's run.
-4. Switch back to the playground. Its menu refreshes on focus and preserves
+4. Switch back to Interact. Its menu refreshes on focus and preserves
    the prior selection. Select the new timestamp and step. Try the experiments
    above. The original 2,000-step run ended with batch loss about 0.0723.
    This measures performance on sampled training passages, not unseen text.
@@ -161,7 +164,7 @@ AdamW and PyTorch CPU random state too, and use the learning rate you enter.
 Keep the same rate, batch size and corpus to reproduce an uninterrupted run.
 To change material, place ASCII .txt files in data, refresh Training Lab and
 check one or more. Files are joined with a newline in displayed order.
-Both If— and Gunga Din are available. The Playground comparison text is separate from your model selection.
+Both If— and Gunga Din are available. The comparison text in Interact is separate from your model selection.
 
 Each run under checkpoints has a corpus.txt snapshot, settings.json with the
 corpus SHA-256, source checkpoint, versions and settings, status.json with
@@ -176,7 +179,7 @@ comparisons use the same prompt and temperature zero.
 
 ## Evaluate a checkpoint
 
-Open [Model evaluation](http://127.0.0.1:8765/evaluation) in its own tab from either the playground or Training Lab.
+Open [Model evaluation](http://127.0.0.1:8765/evaluation) in its own tab.
 Finishing a run or using Stop and save automatically scores its last checkpoint
 after saving. Training time excludes scoring. For intermediate or older steps,
 choose a checkpoint and press **Evaluate checkpoint**. This reads the weights
@@ -185,7 +188,7 @@ that checkpoint's report. Each current data/*.txt file gets a separate score,
 even if training used other texts. Compare the same filename and content hash.
 
 The first character is supplied. Each subsequent prediction receives up to
-128 correct preceding characters. Greedy choices use the playground's printable
+128 correct preceding characters. Greedy choices use Interact’s printable
 ASCII and newline filter. Accuracy counts correct guesses and longest streak
 counts consecutive hits, including spaces and line breaks. Exact lines count
 nonblank lines with no errors in their text, given the correct preceding
@@ -212,14 +215,14 @@ Lab to see both files. Only If— is selected by default.
 The Training Lab asks you to choose a starting point. Pick New model from
 scratch for fresh weights, or Continue a saved model for an existing checkpoint.
 Enter a new run name or leave it blank to use the selected texts. Names appear
-in the playground, training controls and evaluation results. Checkpoint files
-still use timestamped paths. Selecting a comparison poem in the playground
+in Interact, training controls and evaluation results. Checkpoint files
+still use timestamped paths. Selecting a comparison poem in Interact
 changes the reference for highlighting and leaves the model unchanged.
 
 For the forgetting experiment choose If— · Extended, 2500 steps. Select
 Gunga Din only, name the run “If then Gunga Din” and check that the preview
-shows step 2500 to 4500 before submitting. The playground's Continue training
-link preselects its checkpoint and that run's material. Change the material
+shows step 2500 to 4500 before submitting. The Continue training link in Interact
+preselects its checkpoint. Change the material
 for a different experiment.
 
 ## Knowledge Lab
@@ -305,3 +308,53 @@ The export worker uses ReportLab and DejaVu Sans (Ubuntu packages
 `python3-reportlab` and `fonts-dejavu-core`). Running
 `.venv/bin/python report_pdf.py` while the lab is idle also writes
 `AI-Learning-Lab-reports.pdf` in the project directory.
+
+### Correct a question on the Test page
+
+Choose a saved step, enable question formatting and generate an answer. The Test page checks the saved test list (or the current testing library if no snapshot exists), then looks for the question in available practice pairs. Related lines are keyword matches from training and review files. Seeing a fact in a passage does not establish that the model can answer a question about it.
+
+Open **Train a correction on a new branch**. Supply a verified answer if none is saved. Enter 1–12 alternative questions, one per line, all with that same answer. The Gunga Din location example includes three editable suggestions. Other questions need your own paraphrases. The lab excludes the original wording and other test questions from new practice, ignoring case and punctuation. Earlier training may already have included the original. Since the correction targets a known test failure, use fresh questions as well when measuring generalization.
+
+**Train and check new branch** defaults to Balanced correction with 30 updates with a batch size of 8 and learning rate of 0.0001. It mixes in up to 24 earlier Q&A pairs with other answers. Without earlier Q&A examples the branch can learn to repeat a single answer. The original weights and library are preserved. The training process saves the starting point and every tenth update. Allow time for the final poem evaluation.
+
+Compare the original answer, paraphrases and up to three practice checks. Reopen **Check correction results** on a saved correction branch to repeat the comparison. Use **Score all steps** to check the wider test set and both poems. Compare individual answers too. In a disposable trial starting at the 20,000-step course checkpoint, step 20,010 answered the Gunga Din question correctly and scored 9/42 instead of 8/42, but lost a previously correct Mozart answer. Steps 20,020 and 20,030 scored 8/42.
+
+### Choose a correction preset and compare checkpoints
+
+In **Test**, generate a formatted answer and expand **Train a correction on a new branch**. Enter one alternative question per line. The number of alternatives determines the number of new practice questions.
+
+| Preset | Older Q&A pairs, up to | Steps | Save interval | Rate | Batch | Poem review |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Focused correction | 4 | 20 | 5 | 0.0001 | 4 | None |
+| Balanced correction | 24 | 30 | 10 | 0.0001 | 8 | None |
+| Knowledge preservation | 64 | 50 | 10 | 0.00005 | 8 | Both |
+
+Open **Adjust settings and review materials** to customize these choices. Eligible prior Q&A branches are listed newest first. Select the sources to draw from. The actual count depends on available eligible questions. With poem review enabled, every fifth update trains on a passage from the selected poem material. No preset guarantees retention.
+
+Leave the portal open through training so it can start full scoring. To revisit a correction or resume after closing the page, select any saved step on the correction branch, open **Test** and click **Check correction results**. Use **Build before-and-after report** if scoring has not run. Full scoring can take several minutes. Preserve the starting checkpoint for comparison.
+
+The report groups exact answers into newly correct, still correct, previously correct and missed both times. Expand any group to compare the expected and generated text. The suggested step must answer the original question correctly. Among qualifying steps, the highest score wins, with 50% weight for question accuracy and 25% for each poem’s next-character accuracy. Ties favor earlier steps. The selector lets you compare any other step with the same baseline. Trying a step changes the selection without editing model weights.
+
+### Teach Q&A
+
+Choose **Train → Teach Q&A** and select **New training set**. Name the set and enter questions and answers in the format below. Save the set for later or select a trained checkpoint and choose **Save and train next station**. The new branch uses only these pairs. The defaults are 10 steps, a save every 5 steps, learning rate 0.000025 and batch size 8.
+
+### Reusable Q&A regression tests
+
+On the Model map, choose a station and open **Regression tests**. Pick a saved test, click **Edit test** to revise it, or choose **New test**. Give it a name and enter one question and answer per pair.
+
+```text
+Q: Where did Gunga Din serve?
+A: India.
+
+Q: What was Mozart's occupation?
+A: A composer.
+```
+
+Use each question once per set. Repeat a training question to check recall or try fresh wording to check generalization. Testing leaves model weights unchanged.
+
+**Run regression test** checks the selected model against the comparison checkpoint. The previous saved step on the same station is the default when available. Use **Compare selected model with** to pick another step or test just the selected model. **Save version and run** preserves the original version and runs your edited test. Each answer is scored at zero randomness with exact matching after stripping outer spaces. Expand **Previous tests** to see older results and rerun them.
+
+Older combined sets appear in both menus. Teach Q&A opens the training pairs and Regression tests opens the test questions. Editing either saves an independent version. Run comparisons explicitly under **Tests → Regression tests**.
+
+Versions and history are local JSON files under knowledge/suites. They contain the questions, answers and model identifiers. Deleting a checkpoint prevents reruns with it but leaves saved results readable. Anyone with access to the lab can view these sets.

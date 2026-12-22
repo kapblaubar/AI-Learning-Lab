@@ -59,6 +59,16 @@ class PortalTests(unittest.TestCase):
         self.assertEqual([p for p in train.checkpoints() if p.startswith('one/')],['one/0001.pt','one/0002.pt'])
         self.assertIn('one.json',lab_reports.entries('report'))
 
+    def test_trim_branch_keeps_models_branch_points_and_unrelated_steps(self):
+        preview = portal.manage(dict(action='preview', key='one', mode='trim_branch'))
+        self.assertEqual(preview['steps'], 5)
+        self.assertEqual(len(preview['trimmed']), 3)
+        self.delete('trim_branch', preview['token'])
+        self.assertEqual(set(train.checkpoints()), {
+            'one/0001.pt', 'one/0002.pt', 'two/0002.pt', 'three/0002.pt',
+            'other/0000.pt', 'other/0001.pt', 'other/0002.pt'})
+        self.assertIn('one.json', lab_reports.entries('report'))
+
     def test_confirmation_and_changed_plan(self):
         token = self.preview('branch')
         with self.assertRaises(ValueError):
