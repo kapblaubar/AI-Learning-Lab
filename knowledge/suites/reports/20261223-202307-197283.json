@@ -1,0 +1,134 @@
+{
+  "id": "20261223-202307-197283",
+  "version": "20261223-202305-840047",
+  "name": "Washington - 15 unseen phrasings",
+  "checkpoint": "20261223-202130-499557/4030.pt",
+  "model": "A - Washington Q&A V2 \u00b7 LR 2.5e-05 \u00b7 step 4030",
+  "baseline": "20261223-200500-705704/4030.pt",
+  "original": "Q&A \u00b7 Washington State Questions V2 \u00b7 LR 2.5e-05 \u00b7 step 4030",
+  "correct": 5,
+  "total": 15,
+  "prior": 0,
+  "rows": [
+    {
+      "question": "Which city is the capital of Washington State?",
+      "expected": "Olympia.",
+      "answer": "Olympia.",
+      "correct": true,
+      "before": "bompie.",
+      "outcome": "Improved"
+    },
+    {
+      "question": "What is the nickname of Washington State?",
+      "expected": "The Evergreen State.",
+      "answer": "Idaho.",
+      "correct": false,
+      "before": "The Pacific Ocean.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "Which Washington city is the largest?",
+      "expected": "Seattle.",
+      "answer": "The Pacific Ocean.",
+      "correct": false,
+      "before": "Gen Canada.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "In what year did Washington become a state?",
+      "expected": "1889.",
+      "answer": "1889.",
+      "correct": true,
+      "before": "The Pacific Ocean.",
+      "outcome": "Improved"
+    },
+    {
+      "question": "After whom was Washington State named?",
+      "expected": "George Washington.",
+      "answer": "The Evergreen State.",
+      "correct": false,
+      "before": "The Pacific Ocean.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "Which country borders Washington to the north?",
+      "expected": "Canada.",
+      "answer": "The Pacific Ocean.",
+      "correct": false,
+      "before": "The Evergreen State Stable.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "Which state borders Washington to the south?",
+      "expected": "Oregon.",
+      "answer": "onatle.",
+      "correct": false,
+      "before": "Seatn County.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "Which state borders Washington to the east?",
+      "expected": "Idaho.",
+      "answer": "The Pacific Ocean.",
+      "correct": false,
+      "before": "The Evergreen State.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "Which ocean lies west of Washington?",
+      "expected": "The Pacific Ocean.",
+      "answer": "The apple.",
+      "correct": false,
+      "before": "Orhia.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "What is the tallest mountain in Washington State?",
+      "expected": "Mount Rainier.",
+      "answer": "Mount Rainier.",
+      "correct": true,
+      "before": "Seatle.",
+      "outcome": "Improved"
+    },
+    {
+      "question": "On what date in 1980 did Mount St. Helens erupt?",
+      "expected": "May 18, 1980.",
+      "answer": "May 18, 1980.",
+      "correct": true,
+      "before": "May 18, 198, 1980.",
+      "outcome": "Improved"
+    },
+    {
+      "question": "Which county contains Olympia?",
+      "expected": "Thurston County.",
+      "answer": "Seange County.",
+      "correct": false,
+      "before": "The Evergre to The Evergren State.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "Which county contains Seattle?",
+      "expected": "King County.",
+      "answer": "Seattle.",
+      "correct": false,
+      "before": "The Pacific Ocean.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "What is the state fruit of Washington?",
+      "expected": "The apple.",
+      "answer": "Idaho.",
+      "correct": false,
+      "before": "Seatat Mour.",
+      "outcome": "Still incorrect"
+    },
+    {
+      "question": "Which river marks much of the Washington-Oregon border?",
+      "expected": "The Columbia River.",
+      "answer": "The Columbia River.",
+      "correct": true,
+      "before": "Canada.",
+      "outcome": "Improved"
+    }
+  ]
+}
