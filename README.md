@@ -1,28 +1,57 @@
 # AI Learning Lab
 
-[Latest session and next to-do list · December 20](SESSION-2026-12-20.md) · [December 18](SESSION-2026-12-18.md) · [December 17](SESSION-2026-12-17.md)
+Learn how a language model works by training a small Transformer from
+scratch on your CPU. Use the browser to inspect its next prediction,
+branch from a saved model, and test whether it can answer a familiar
+question in unfamiliar words. The lab runs locally with Python and PyTorch.
 
-Build and inspect a small character-level transformer on a CPU with PyTorch.
-The lab includes four training runs using Rudyard Kipling’s *If—* and
-*Gunga Din*, separately and together. Explore saved models in the browser,
-train a new branch, or compare evaluation reports without retraining.
+[Setup](#run-the-lab) · [First experiment](#first-experiment) ·
+[Network access](NETWORK.md) · [Q&A tests](#reusable-qa-regression-tests) ·
+[Reading the code](#reading-the-code)
 
-The 32 lines in `data/if.txt` come from [Rewards and Fairies](https://www.gutenberg.org/ebooks/556).
-The training copy uses ASCII punctuation. The model predicts one character at a time
-using up to 128 characters of context.
+## What can one extra space change?
+
+In the [Washington geography experiment](SESSION-2026-12-24.md), both
+models answered all 77 practiced questions correctly. Adding a space after
+the first word changed the scores dramatically.
+
+| Exact matches | Original training text | Expanded training text |
+| --- | ---: | ---: |
+| Practiced questions | 77/77 | 77/77 |
+| One extra space | 22/77 | 35/77 |
+| New phrasings | 0/15 | 5/15 |
+
+[Compare the actual answers](washington-experiment-A.csv). The expanded
+model answered “What county is Seattle in?” with “King County.” With two
+spaces after “What” it answered “Canada.” This small experiment changed
+both the amount and the mix of training text, so it cannot tell us which
+change helped.
+
+**What comes with a clone?** You get the code, sample poems, Q&A sets,
+and saved reports. Trained weights and locally imported documents stay
+on the original computer. Train a model to generate new predictions.
+The saved results let you explore earlier experiments without training.
 
 ## Run the lab
 
-On Ubuntu, open a terminal in the project directory. For a fresh clone,
-create a virtual environment and install CPU PyTorch once. The saved
+On Ubuntu, start with Git, Python 3 and the matching Python venv package.
+If you already have the repository, skip the first two commands and open
+a terminal in the project directory. The saved
 experiments used Python 3.10 and PyTorch 2.14.1+cpu.
 
 ```bash
+git clone https://github.com/kapblaubar/AI-Learning-Lab.git
+cd AI-Learning-Lab
 python3 -m venv .venv
 .venv/bin/python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
 ```
 
-Start the local server from the project directory.
+**Before starting**, check [network access](NETWORK.md). The server has
+no login. It also listens on `192.168.1.81:8765` if that address is available
+on your computer. Anyone who can connect can read documents, start training
+and delete runs.
+
+Start the server from the project directory.
 
 ```bash
 .venv/bin/python main.py
@@ -33,6 +62,33 @@ To train from the terminal, running `.venv/bin/python train.py` starts a
 fresh training run in a new timestamped directory. Refocus Interact to
 discover new checkpoints. Training saves model weights, optimizer state, CPU random state and step
 number alongside the architecture configuration.
+
+## First experiment
+
+1. Open [Training Lab](http://127.0.0.1:8765/course) and choose
+   **Restore original If— settings**. Start training with the defaults.
+2. In [Interact](http://127.0.0.1:8765/playground), select your run at
+   step 100. Enter `If you can keep`, set temperature to zero and generate
+   120 characters.
+3. Repeat at step 2,000. Select *If—* for comparison and use **First
+   difference** to see which character the model chose. How much of the
+   poem can it reproduce before the first mistake?
+
+For more detail, see [training settings](#train-from-the-original-poem-in-your-browser)
+and [how evaluation works](#evaluate-a-checkpoint).
+
+The 32 lines in [If—](data/if.txt) come from Kipling’s
+[Rewards and Fairies](https://www.gutenberg.org/ebooks/556).
+The training copy uses ASCII punctuation.
+
+## Reading the code
+
+| Question | Start here |
+| --- | --- |
+| How does text become numbers? | [Character tokenizer](model/tokenizer.py) |
+| How does the model use earlier characters? | [Transformer](model/transformer.py) and [attention](model/attention.py) |
+| How are weights updated and saved? | [Training loop](train.py) |
+| How are predictions scored? | [Text evaluation](evaluate.py) and [Q&A tests](qa_suites.py) |
 
 ## User guide
 
@@ -68,8 +124,6 @@ whole branch, or intermediate checkpoints. Trim one model or include all descend
 its children under **Parent unavailable**. Library originals, Git history,
 Trash and saved PDF exports remain. Sizes count file contents before deletion.
 
-The server has no login. Anyone who can access the portal can read documents,
-start training and confirm permanent deletion. Use a trusted network only.
 New documents are ignored by Git, but run snapshots and reports can include
 their contents. Review changes before committing or sharing.
 
@@ -219,7 +273,8 @@ in Interact, training controls and evaluation results. Checkpoint files
 still use timestamped paths. Selecting a comparison poem in Interact
 changes the reference for highlighting and leaves the model unchanged.
 
-For the forgetting experiment choose If— · Extended, 2500 steps. Select
+For the forgetting experiment, first train on *If—* for 2,500 steps.
+Continue from that checkpoint for 2,000 additional steps. Select
 Gunga Din only, name the run “If then Gunga Din” and check that the preview
 shows step 2500 to 4500 before submitting. The Continue training link in Interact
 preselects its checkpoint. Change the material
@@ -309,7 +364,7 @@ The export worker uses ReportLab and DejaVu Sans (Ubuntu packages
 `.venv/bin/python report_pdf.py` while the lab is idle also writes
 `AI-Learning-Lab-reports.pdf` in the project directory.
 
-### Correct a question on the Test page
+## Correct a question on the Test page
 
 Choose a saved step, enable question formatting and generate an answer. The Test page checks the saved test list (or the current testing library if no snapshot exists), then looks for the question in available practice pairs. Related lines are keyword matches from training and review files. Seeing a fact in a passage does not establish that the model can answer a question about it.
 
@@ -335,11 +390,11 @@ Leave the portal open through training so it can start full scoring. To revisit 
 
 The report groups exact answers into newly correct, still correct, previously correct and missed both times. Expand any group to compare the expected and generated text. The suggested step must answer the original question correctly. Among qualifying steps, the highest score wins, with 50% weight for question accuracy and 25% for each poem’s next-character accuracy. Ties favor earlier steps. The selector lets you compare any other step with the same baseline. Trying a step changes the selection without editing model weights.
 
-### Teach Q&A
+## Teach Q&A
 
 Choose **Train → Teach Q&A** and select **New training set**. Name the set and enter questions and answers in the format below. Save the set for later or select a trained checkpoint and choose **Save and train next station**. The new branch uses only these pairs. The defaults are 10 steps, a save every 5 steps, learning rate 0.000025 and batch size 8.
 
-### Reusable Q&A regression tests
+## Reusable Q&A regression tests
 
 On the Model map, choose a station and open **Regression tests**. Pick a saved test, click **Edit test** to revise it, or choose **New test**. Give it a name and enter one question and answer per pair.
 
@@ -358,3 +413,9 @@ Use each question once per set. Repeat a training question to check recall or tr
 Older combined sets appear in both menus. Teach Q&A opens the training pairs and Regression tests opens the test questions. Editing either saves an independent version. Run comparisons explicitly under **Tests → Regression tests**.
 
 Versions and history are local JSON files under knowledge/suites. They contain the questions, answers and model identifiers. Deleting a checkpoint prevents reruns with it but leaves saved results readable. Anyone with access to the lab can view these sets.
+
+## License
+
+The project's code and documentation are available under the [MIT License](LICENSE).
+The sample poems are by Rudyard Kipling. See the source notes for
+[If—](#first-experiment) and [Gunga Din](#gunga-din).
